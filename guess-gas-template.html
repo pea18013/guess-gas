@@ -36,6 +36,15 @@
           </div>
           <button id="progressChip" class="progress-chip" type="button" aria-label="打開氣體圖鑑">已破解 0/100</button>
         </div>
+        <div class="mode-row">
+          <span class="mode-label" data-i18n="modeLabel">模式</span>
+          <div class="mode-switch" role="group" aria-label="選擇難度模式" data-i18n-aria="modeAria">
+            <button type="button" class="mode-btn" data-mode="easy" aria-pressed="false" data-i18n="modeEasy">簡單</button>
+            <button type="button" class="mode-btn" data-mode="normal" aria-pressed="false" data-i18n="modeNormal">普通</button>
+            <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false" data-i18n="modeChallenge">挑戰</button>
+          </div>
+          <span class="mode-hint" id="modeHint"></span>
+        </div>
         <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
           <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
           <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0 / 5</strong></div>
