@@ -1479,3 +1479,26 @@ const GAS_LIBRARY = [
     info: "六氟化鎢；半導體鎢沉積用氣體，遇水劇烈水解，具毒性。"
   }
 ];
+
+// 隨機抽樣難度分級：core = 中學核心、senior = 高中延伸、extension = 大學／工業延伸。
+const GAS_LEVELS = {
+  // 元素氣體
+  h2: "core", he: "core", ne: "core", n2: "core", o2: "core", ar: "core", o3: "core", cl2: "core",
+  f2: "senior", kr: "senior", xe: "senior", rn: "extension",
+  // 無機氣體
+  nh3: "core", co: "core", no: "core", h2s: "core", hcl: "core", co2: "core", n2o: "core", no2: "core", so2: "core",
+  hf: "senior", hbr: "senior", hi: "senior", hcn: "senior", bf3: "senior", sif4: "senior", cf4: "senior", sf6: "senior", cocl2: "senior", clo2: "senior",
+  sih4: "extension", ph3: "extension", cos: "extension", b2h6: "extension", nf3: "extension", ash3: "extension", h2se: "extension", h2te: "extension",
+  c2n2: "extension", geh4: "extension", si2h6: "extension", cof2: "extension", so2f2: "extension", nocl: "extension", pf3: "extension", pf5: "extension",
+  sef6: "extension", clf3: "extension", f2o: "extension", bcl3: "extension", n2f4: "extension", cl2o: "extension", gef4: "extension", asf5: "extension",
+  sbh3: "extension", snh4: "extension", bih3: "extension", sf4: "extension", clcn: "extension", wf6: "extension",
+  // 有機氣體
+  ch4: "core", c2h2: "core", c2h4: "core", c2h6: "core", c3h8: "core", c4h10: "core",
+  hcho: "senior", ch3cl: "senior", ch3br: "senior", ch3f: "senior", ch3sh: "senior", c2h5cl: "senior",
+  ch5n: "senior", c2h7n: "senior", c3h9n: "senior", c2h6o: "senior", c2h4o: "senior", c3h6: "senior",
+  c3h4: "senior", c4h6: "senior", c4h8: "senior", c2h3cl: "senior",
+  c2h3f: "extension", c2h2f2: "extension", c2f4: "extension", c3f6: "extension", ch5as: "extension",
+  ccl3f: "extension", ccl2f2: "extension", chclf2: "extension", chf3: "extension", ch2f2: "extension",
+  c2h3f3: "extension", c2h2f4: "extension", c2hf5: "extension", c2h4f2: "extension", c3hf7: "extension",
+  cbrf3: "extension", cbrclf2: "extension"
+};
