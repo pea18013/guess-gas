@@ -14,10 +14,26 @@
     progress: "guessgas_v1_progress",
     active: "guessgas_v1_active",
     theme: "guessgas_v1_theme",
-    lang: "guessgas_v1_lang"
+    lang: "guessgas_v1_lang",
+    mode: "guessgas_v1_mode"
   };
   const VALID_STATUSES = new Set(["active", "solved", "failed", "gaveup"]);
   const KIND_ORDER = ["元素氣體", "無機氣體", "有機氣體"];
+  const MODE_LEVELS = {
+    easy: ["core"],
+    normal: ["core", "senior"],
+    challenge: ["core", "senior", "extension"]
+  };
+  const MODE_NAMES = {
+    easy: "modeEasy",
+    normal: "modeNormal",
+    challenge: "modeChallenge"
+  };
+  const MODE_HINTS = {
+    easy: "modeHintEasy",
+    normal: "modeHintNormal",
+    challenge: "modeHintChallenge"
+  };
   const CJK_RE = /[\u3400-\u9fff]/;
   const SUBSCRIPT_DIGITS = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
   const SUBSCRIPT_TO_DIGIT = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
@@ -26,7 +42,8 @@
     progress: { solved: [] },
     active: null,
     theme: "dark",
-    lang: "zh"
+    lang: "zh",
+    mode: "normal"
   };
 
   const modal = {
@@ -234,6 +251,8 @@
     dom.guessCount = $("guessCount");
     dom.starCount = $("starCount");
     dom.sampleLinks = $("sampleLinks");
+    dom.modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+    dom.modeHint = $("modeHint");
     dom.btnNewSample = $("btnNewSample");
     dom.btnGiveUp = $("btnGiveUp");
     dom.log = $("log");
@@ -308,6 +327,84 @@
     } catch (error) {
       // Language selection still works without persistence.
     }
+  }
+
+  function loadMode() {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEYS.mode);
+    } catch (error) {
+      saved = null;
+    }
+    if (saved && MODE_LEVELS[saved]) {
+      state.mode = saved;
+      return;
+    }
+    let fallback = "normal";
+    const active = readStorage(STORAGE_KEYS.active, null);
+    if (active && gasById.has(active.gasId) && GAS_LEVELS[active.gasId] === "extension") {
+      fallback = "challenge";
+    }
+    state.mode = fallback;
+    saveMode();
+  }
+
+  function saveMode() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.mode, state.mode);
+    } catch (error) {
+      // Mode selection still works without persistence.
+    }
+  }
+
+  function modeGases(mode = state.mode) {
+    const levels = MODE_LEVELS[mode] || MODE_LEVELS.normal;
+    return GASES.filter((gas) => levels.includes(GAS_LEVELS[gas.id]));
+  }
+
+  function modeTotal(mode = state.mode) {
+    return modeGases(mode).length;
+  }
+
+  function modeName(mode = state.mode) {
+    return t(MODE_NAMES[mode] || MODE_NAMES.normal);
+  }
+
+  function isModeMastered(mode = state.mode) {
+    return modeGases(mode).every((gas) => getBestStars(gas.id) === 3);
+  }
+
+  function renderModeUi() {
+    if (dom.modeButtons) {
+      for (const button of dom.modeButtons) {
+        const active = button.getAttribute("data-mode") === state.mode;
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+    if (dom.modeHint) {
+      dom.modeHint.textContent = t(MODE_HINTS[state.mode] || MODE_HINTS.normal, {
+        count: modeTotal()
+      });
+    }
+  }
+
+  function switchMode(nextMode) {
+    if (!MODE_LEVELS[nextMode] || nextMode === state.mode) return;
+    if (state.active && state.active.status === "active" && state.active.events.length > 0) {
+      if (!window.confirm(t("confirmModeSwitch"))) return;
+    }
+    state.mode = nextMode;
+    saveMode();
+    if (state.active) {
+      const oldGasId = state.active.gasId;
+      state.active = null;
+      createSample(oldGasId);
+    } else {
+      createSample(null);
+    }
+    if (dom.formulaInput) dom.formulaInput.value = "";
+    renderAll();
+    toast(t("toastModeSwitched", { mode: modeName() }));
   }
 
   function applyStaticLanguage() {
@@ -488,8 +585,9 @@
   }
 
   function chooseNewGas(excludeId) {
-    let pool = GASES.filter((gas) => getBestStars(gas.id) < 3);
-    if (pool.length === 0) pool = GASES.slice();
+    const available = modeGases();
+    let pool = available.filter((gas) => getBestStars(gas.id) < 3);
+    if (pool.length === 0) pool = available.slice();
     if (pool.length > 1 && excludeId) {
       const withoutCurrent = pool.filter((gas) => gas.id !== excludeId);
       if (withoutCurrent.length > 0) pool = withoutCurrent;
@@ -516,8 +614,8 @@
 
   function buildIntroHtml() {
     if (!state.active || state.active.status !== "active") return "";
-    const allMasteredNote = isAllMastered()
-      ? `<p>${t("introAllMastered", { total: GASES.length })}</p>`
+    const allMasteredNote = isModeMastered()
+      ? `<p>${t("introAllMastered", { total: modeTotal(), mode: modeName() })}</p>`
       : "";
     return `
       <section class="intro-card">
@@ -669,6 +767,7 @@
   function renderAll() {
     const gas = getActiveGas();
     if (!gas) return;
+    renderModeUi();
     renderSamplePanel();
     renderLog();
     renderControls();
@@ -819,7 +918,10 @@
       batch: MAX_TESTS_PER_BATCH,
       threeStar: THREE_STAR_LIMIT,
       twoStar: TWO_STAR_LIMIT,
-      total: GASES.length
+      total: GASES.length,
+      coreCount: modeTotal("easy"),
+      normalCount: modeTotal("normal"),
+      challengeCount: modeTotal("challenge")
     });
     dom.modalFoot.innerHTML = `
       <button type="button" class="ghost-btn" data-action="reset-progress">${t("helpReset")}</button>
@@ -1139,6 +1241,8 @@
       renderAll();
       if (isAllMastered()) {
         toast(t("toastAllMastered", { total: GASES.length }));
+      } else if (isModeMastered()) {
+        toast(t("toastModeMastered", { total: modeTotal(), mode: modeName() }));
       } else {
         toast(t("toastCorrect", { stars: earnedStars }));
       }
@@ -1194,7 +1298,9 @@
     createSample(oldGasId);
     dom.formulaInput.value = "";
     renderAll();
-    if (isAllMastered()) toast(t("toastReviewMode", { total: GASES.length }));
+    if (isModeMastered()) {
+      toast(t("toastReviewMode", { total: modeTotal(), mode: modeName() }));
+    }
   }
 
   function handleNext() {
@@ -1285,6 +1391,11 @@
     dom.btnHelp.addEventListener("click", openHelpModal);
     dom.btnTheme.addEventListener("click", toggleTheme);
     if (dom.btnLang) dom.btnLang.addEventListener("click", toggleLanguage);
+    if (dom.modeButtons) {
+      for (const button of dom.modeButtons) {
+        button.addEventListener("click", () => switchMode(button.getAttribute("data-mode")));
+      }
+    }
     dom.btnNewSample.addEventListener("click", () => startNewSample(true));
     dom.btnGiveUp.addEventListener("click", handleGiveUp);
     dom.btnChemical.addEventListener("click", () => openTestModal("chemical"));
@@ -1306,6 +1417,7 @@
     cacheDom();
     loadLanguage();
     loadTheme();
+    loadMode();
     applyStaticLanguage();
     loadProgress();
     if (!loadActive()) {
