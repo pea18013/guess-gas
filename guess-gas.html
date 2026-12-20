@@ -215,6 +215,49 @@ button:focus-visible, input:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 .progress-chip:hover { border-color: var(--border-strong); }
+.mode-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+}
+.mode-label {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+}
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.mode-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 10px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.mode-btn:hover { color: var(--text); }
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.mode-hint {
+  flex: 1 1 120px;
+  min-width: 0;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .stats {
   display: flex;
   gap: 8px;
@@ -1024,6 +1067,15 @@ button:focus-visible, input:focus-visible {
             <h2 id="sampleTitle">未知純氣體</h2>
           </div>
           <button id="progressChip" class="progress-chip" type="button" aria-label="打開氣體圖鑑">已破解 0/100</button>
+        </div>
+        <div class="mode-row">
+          <span class="mode-label" data-i18n="modeLabel">模式</span>
+          <div class="mode-switch" role="group" aria-label="選擇難度模式" data-i18n-aria="modeAria">
+            <button type="button" class="mode-btn" data-mode="easy" aria-pressed="false" data-i18n="modeEasy">簡單</button>
+            <button type="button" class="mode-btn" data-mode="normal" aria-pressed="false" data-i18n="modeNormal">普通</button>
+            <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false" data-i18n="modeChallenge">挑戰</button>
+          </div>
+          <span class="mode-hint" id="modeHint"></span>
         </div>
         <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
           <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
@@ -2562,6 +2614,29 @@ const GAS_LIBRARY = [
   }
 ];
 
+// 隨機抽樣難度分級：core = 中學核心、senior = 高中延伸、extension = 大學／工業延伸。
+const GAS_LEVELS = {
+  // 元素氣體
+  h2: "core", he: "core", ne: "core", n2: "core", o2: "core", ar: "core", o3: "core", cl2: "core",
+  f2: "senior", kr: "senior", xe: "senior", rn: "extension",
+  // 無機氣體
+  nh3: "core", co: "core", no: "core", h2s: "core", hcl: "core", co2: "core", n2o: "core", no2: "core", so2: "core",
+  hf: "senior", hbr: "senior", hi: "senior", hcn: "senior", bf3: "senior", sif4: "senior", cf4: "senior", sf6: "senior", cocl2: "senior", clo2: "senior",
+  sih4: "extension", ph3: "extension", cos: "extension", b2h6: "extension", nf3: "extension", ash3: "extension", h2se: "extension", h2te: "extension",
+  c2n2: "extension", geh4: "extension", si2h6: "extension", cof2: "extension", so2f2: "extension", nocl: "extension", pf3: "extension", pf5: "extension",
+  sef6: "extension", clf3: "extension", f2o: "extension", bcl3: "extension", n2f4: "extension", cl2o: "extension", gef4: "extension", asf5: "extension",
+  sbh3: "extension", snh4: "extension", bih3: "extension", sf4: "extension", clcn: "extension", wf6: "extension",
+  // 有機氣體
+  ch4: "core", c2h2: "core", c2h4: "core", c2h6: "core", c3h8: "core", c4h10: "core",
+  hcho: "senior", ch3cl: "senior", ch3br: "senior", ch3f: "senior", ch3sh: "senior", c2h5cl: "senior",
+  ch5n: "senior", c2h7n: "senior", c3h9n: "senior", c2h6o: "senior", c2h4o: "senior", c3h6: "senior",
+  c3h4: "senior", c4h6: "senior", c4h8: "senior", c2h3cl: "senior",
+  c2h3f: "extension", c2h2f2: "extension", c2f4: "extension", c3f6: "extension", ch5as: "extension",
+  ccl3f: "extension", ccl2f2: "extension", chclf2: "extension", chf3: "extension", ch2f2: "extension",
+  c2h3f3: "extension", c2h2f4: "extension", c2hf5: "extension", c2h4f2: "extension", c3hf7: "extension",
+  cbrf3: "extension", cbrclf2: "extension"
+};
+
 /* English localization data for 猜氣 / Guess Gas. Loaded after guess-gas-data.js. */
 const KIND_EN = {
   "元素氣體": "Elemental gas",
@@ -3042,8 +3117,8 @@ const UI = {
     introBrief: "BRIEF",
     introLead: "樣本已送入檢驗室。請用<strong>化學檢驗</strong>或<strong>儀器檢驗</strong>收集線索，再於下方輸入化學式。",
     introLimits: "本局有 {testLimit} 點檢驗額度、{guessLimit} 次猜測；每次最多可同時選 {batch} 項檢驗。水溶性、燃燒與密度每項消耗 2 點；其餘化學檢驗與其他儀器每項消耗 1 點；質譜兩項、紅外光譜兩項與偶極矩每項消耗 3 點。同一樣本不能重複做同一項。",
-    introStars: "評星：本局消耗點數＋猜測次數不超過 {threeStar} 得三星、不超過 {twoStar} 得二星；成功猜中至少一星，猜不中零星。只有曾獲三星的氣體會從隨機抽樣排除。",
-    introAllMastered: "全部 {total} 種氣體都已三星精通，這個樣本是複習模式。",
+    introStars: "評星：本局消耗點數＋猜測次數不超過 {threeStar} 得三星、不超過 {twoStar} 得二星；成功猜中至少一星，猜不中零星。每個模式下，只有目前模式中曾獲三星的氣體會從該模式抽樣排除。",
+    introAllMastered: "「{mode}」的 {total} 種氣體都已三星精通，這個樣本是複習模式。",
     guessCorrect: "你提交了 <span class=\"guess-formula\">{formula}</span>，<strong>正確。</strong>",
     guessWrong: "你提交了 <span class=\"guess-formula\">{formula}</span>。這不是這個樣本。{ending}",
     guessRemaining: "還有 <strong>{left}</strong> 次猜測機會。",
@@ -3064,7 +3139,7 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "已挑戰 <strong>{tried}</strong>／{total} 種 · 已破解 <strong>{solved}</strong>／{total} 種 · 三星 <strong>{mastered}</strong>／{total} 種{suffix}。",
     galleryAllMasteredSuffix: "，全部三星精通",
-    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；三星後不再被隨機抽中。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；目前模式的抽樣池會排除該模式已三星的氣體。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
     galleryEmpty: "尚未挑戰任何氣體。完成第一個樣本後，它會出現在這裡。",
     gallerySolvedAria: "查看 {formula} {name}，最高 {stars} 顆星",
     galleryAttemptedAria: "查看 {formula} {name}，尚未猜中，最高 0 顆星",
@@ -3089,6 +3164,16 @@ const UI = {
     practicePending: "尚未檢驗",
     practiceFoot: "自由練習模式",
     practiceBack: "返回圖鑑",
+    modeLabel: "模式",
+    modeAria: "選擇難度模式",
+    modeEasy: "簡單",
+    modeNormal: "普通",
+    modeChallenge: "挑戰",
+    modeHintEasy: "只抽中學核心 · {count} 種",
+    modeHintNormal: "中學核心＋高中延伸 · {count} 種",
+    modeHintChallenge: "全部 {count} 種",
+    confirmModeSwitch: "切換模式會放棄目前樣本並開始新樣本，是否繼續？",
+    toastModeSwitched: "已切換至{mode}模式，並開始新樣本。",
     "sample.progress": "已破解 {solved}/{total}",
     noTestPointsTitle: "檢驗額度已用完",
     toastNoPoints: "檢驗額度已用完，直接輸入化學式或公布答案。",
@@ -3106,7 +3191,8 @@ const UI = {
     confirmGiveUp: "要公布這個樣本的答案嗎？公布後不會計入已破解，圖鑑會記錄為尚未猜中。",
     toastGaveUp: "已公布答案；本局 0 顆星。",
     confirmNewSample: "要放棄目前樣本，換一個樣本嗎？",
-    toastReviewMode: "全部 {total} 種氣體已三星精通，進入複習模式。",
+    toastReviewMode: "「{mode}」的 {total} 種氣體已三星精通，進入複習模式。",
+    toastModeMastered: "「{mode}」的 {total} 種氣體已全部三星，之後進入複習模式。",
     confirmReset: "要清除所有已破解、已挑戰紀錄、星級和目前樣本，重新開始嗎？",
     toastReset: "已清除進度，開始新樣本。",
     helpEyebrow: "HOW TO PLAY",
@@ -3116,7 +3202,7 @@ const UI = {
     helpHtml: `
       <section class="help-section">
         <h3>任務</h3>
-        <p>每局隨機抽一種純氣體。透過化學檢驗與儀器檢驗找線索，然後在下方輸入它的化學式。鑑定成功就能增加「已破解」數量，並依本局消耗額度與猜測次數取得星級。</p>
+        <p>每局會從目前模式隨機抽一種純氣體。透過化學檢驗與儀器檢驗找線索，然後在下方輸入它的化學式。鑑定成功就能增加「已破解」數量，並依本局消耗額度與猜測次數取得星級。</p>
       </section>
       <section class="help-section">
         <h3>次數</h3>
@@ -3125,9 +3211,14 @@ const UI = {
         <p>化學檢驗大致依初中、高中、大學的學習順序排列；儀器檢驗維持原有次序。</p>
       </section>
       <section class="help-section">
+        <h3>模式</h3>
+        <p>簡單模式只會從中學核心氣體抽樣（{coreCount} 種）；普通模式包括中學核心與高中延伸（{normalCount} 種）；挑戰模式包括全部 {challengeCount} 種氣體。圖鑑仍顯示全部 100 種，星級與進度也由全部 100 種共用。</p>
+        <p>切換模式會放棄目前樣本並開始該模式的新樣本；若目前樣本已有檢驗或猜測紀錄，會先確認。</p>
+      </section>
+      <section class="help-section">
         <h3>星級</h3>
         <p>每次成功猜中，以「本局消耗點數＋猜測次數」評級：不超過 {threeStar} 得三星、不超過 {twoStar} 得二星、其餘得一星；猜不中或公布答案為零星。每種氣體只保留最高星級，失敗不會降低已取得的最高星級。</p>
-        <p>只有曾取得三星的氣體，才不會再被隨機抽中；一星、二星或尚未猜中的氣體仍可能再次出現。全部 {total} 種都取得三星後會進入複習模式。</p>
+        <p>每個模式的抽樣池只排除該模式中已取得三星的氣體；一星、二星或尚未猜中的氣體仍可能再次出現。若目前模式內全部氣體都取得三星，該模式會進入複習模式；全部 100 種都取得三星則是整體複習模式。</p>
       </section>
       <section class="help-section">
         <h3>化學式輸入</h3>
@@ -3137,7 +3228,7 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>進度</h3>
-        <p>已猜對的氣體會收錄到圖鑑；所有已挑戰的氣體都會顯示最高星級。進度、星級與目前樣本儲存在這個瀏覽器的 localStorage；清除瀏覽器資料會遺失進度。</p>
+        <p>已猜對的氣體會收錄到圖鑑；所有已挑戰的氣體都會顯示最高星級。進度、星級、模式與目前樣本儲存在這個瀏覽器的 localStorage；清除瀏覽器資料會遺失進度。</p>
       </section>
       <section class="help-section">
         <h3>圖鑑</h3>
@@ -3200,8 +3291,8 @@ const UI = {
     introBrief: "BRIEF",
     introLead: "The sample is in the lab. Use <strong>chemical tests</strong> or <strong>instrumental tests</strong> to gather clues, then enter its formula below.",
     introLimits: "This run has {testLimit} test points and {guessLimit} guesses; up to {batch} tests can be selected at once. Water solubility, combustion and density cost 2 points each; other chemical tests and other instruments cost 1 point each; the two mass-spectrum tests, two IR tests and dipole moment cost 3 points each. A test cannot be repeated on the same sample.",
-    introStars: "Stars: test points used + guesses ≤ {threeStar} gives 3 stars, ≤ {twoStar} gives 2 stars; a successful identification earns at least 1 star and a miss gives 0. Only gases that have reached 3 stars are excluded from random sampling.",
-    introAllMastered: "All {total} gases are at 3 stars; this sample is in review mode.",
+    introStars: "Stars: test points used + guesses ≤ {threeStar} gives 3 stars, ≤ {twoStar} gives 2 stars; a successful identification earns at least 1 star and a miss gives 0. In each mode, only gases that have reached 3 stars in that mode are excluded from its sampling.",
+    introAllMastered: "All {total} gases in {mode} are at 3 stars; this sample is in review mode.",
     guessCorrect: "You submitted <span class=\"guess-formula\">{formula}</span>. <strong>Correct.</strong>",
     guessWrong: "You submitted <span class=\"guess-formula\">{formula}</span>. This is not the sample. {ending}",
     guessRemaining: "You have <strong>{left}</strong> guesses left.",
@@ -3222,7 +3313,7 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "Tried <strong>{tried}</strong>/{total} · Solved <strong>{solved}</strong>/{total} · 3★ <strong>{mastered}</strong>/{total}{suffix}.",
     galleryAllMasteredSuffix: ", all at 3 stars",
-    galleryNote: "The gallery shows each gas's best star rating; gases at 3 stars are no longer sampled. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryNote: "The gallery shows each gas's best star rating; the current mode's sampling pool excludes gases that have reached 3 stars in that mode. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
     galleryEmpty: "No gas has been tried yet. The first sample will appear here once completed.",
     gallerySolvedAria: "View {formula} {name}; best: {stars} stars",
     galleryAttemptedAria: "View {formula} {name}; not yet guessed; best: 0 stars",
@@ -3247,6 +3338,16 @@ const UI = {
     practicePending: "Not tested",
     practiceFoot: "Free practice mode",
     practiceBack: "Back to gallery",
+    modeLabel: "Mode",
+    modeAria: "Choose difficulty mode",
+    modeEasy: "Easy",
+    modeNormal: "Normal",
+    modeChallenge: "Challenge",
+    modeHintEasy: "Core secondary only · {count} gases",
+    modeHintNormal: "Core + senior · {count} gases",
+    modeHintChallenge: "All {count} gases",
+    confirmModeSwitch: "Switching mode abandons the current sample and starts a new one. Continue?",
+    toastModeSwitched: "Switched to {mode} mode; new sample started.",
     "sample.progress": "Solved {solved}/{total}",
     noTestPointsTitle: "No test points left",
     toastNoPoints: "No test points left. Enter a formula or reveal the answer.",
@@ -3264,7 +3365,8 @@ const UI = {
     confirmGiveUp: "Reveal the answer for this sample? It will not count as solved and will be recorded as not yet guessed.",
     toastGaveUp: "Answer revealed; 0 stars this run.",
     confirmNewSample: "Abandon the current sample and start a new one?",
-    toastReviewMode: "All {total} gases are at 3 stars; review mode.",
+    toastReviewMode: "All {total} gases in {mode} are at 3 stars; review mode.",
+    toastModeMastered: "All {total} gases in {mode} are at 3 stars; review mode will begin.",
     confirmReset: "Clear all solved and tried records, stars and the current sample, and start over?",
     toastReset: "Progress cleared; new sample started.",
     helpEyebrow: "HOW TO PLAY",
@@ -3274,7 +3376,7 @@ const UI = {
     helpHtml: `
       <section class="help-section">
         <h3>Mission</h3>
-        <p>Each run selects a random pure gas. Use chemical and instrumental tests to gather clues, then enter its formula below. A correct identification increases your Solved count and earns stars based on the points used and guesses made.</p>
+        <p>Each run selects a random pure gas from the current mode. Use chemical and instrumental tests to gather clues, then enter its formula below. A correct identification increases your Solved count and earns stars based on the points used and guesses made.</p>
       </section>
       <section class="help-section">
         <h3>Limits</h3>
@@ -3283,9 +3385,14 @@ const UI = {
         <p>Chemical tests are arranged roughly in junior-secondary, senior-secondary and university order; instrumental tests keep their original order.</p>
       </section>
       <section class="help-section">
+        <h3>Modes</h3>
+        <p>Easy mode draws only from core secondary gases ({coreCount}); Normal mode includes core and senior gases ({normalCount}); Challenge mode includes all {challengeCount} gases. The gallery still lists all 100 gases, and stars and progress are shared across all 100.</p>
+        <p>Switching mode abandons the current sample and starts a new sample in that mode; if the current sample already has tests or guesses, the game will confirm first.</p>
+      </section>
+      <section class="help-section">
         <h3>Stars</h3>
         <p>A successful identification is rated by test points used + guesses: at most {threeStar} gives 3 stars, at most {twoStar} gives 2 stars, and anything else gives 1 star. A miss or a revealed answer gives 0 stars. Only the best rating for each gas is kept; failing never lowers a previously earned best rating.</p>
-        <p>Only gases that have reached 3 stars are excluded from random sampling; 1-star, 2-star and not-yet-guessed gases may reappear. When all {total} gases have reached 3 stars, the game enters review mode.</p>
+        <p>Each mode excludes only gases that have reached 3 stars in that mode from its own pool; 1-star, 2-star and not-yet-guessed gases may reappear. When every gas in the current mode has 3 stars, that mode enters review mode; when all 100 gases have 3 stars, the whole game is in review mode.</p>
       </section>
       <section class="help-section">
         <h3>Formula input</h3>
@@ -3295,7 +3402,7 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>Progress</h3>
-        <p>Correctly identified gases are collected in the gallery; every tried gas shows its best star rating. Progress, stars and the current sample are stored in this browser's localStorage; clearing browser data erases progress.</p>
+        <p>Correctly identified gases are collected in the gallery; every tried gas shows its best star rating. Progress, stars, the mode and the current sample are stored in this browser's localStorage; clearing browser data erases progress.</p>
       </section>
       <section class="help-section">
         <h3>Gallery</h3>
@@ -3330,10 +3437,26 @@ const UI = {
     progress: "guessgas_v1_progress",
     active: "guessgas_v1_active",
     theme: "guessgas_v1_theme",
-    lang: "guessgas_v1_lang"
+    lang: "guessgas_v1_lang",
+    mode: "guessgas_v1_mode"
   };
   const VALID_STATUSES = new Set(["active", "solved", "failed", "gaveup"]);
   const KIND_ORDER = ["元素氣體", "無機氣體", "有機氣體"];
+  const MODE_LEVELS = {
+    easy: ["core"],
+    normal: ["core", "senior"],
+    challenge: ["core", "senior", "extension"]
+  };
+  const MODE_NAMES = {
+    easy: "modeEasy",
+    normal: "modeNormal",
+    challenge: "modeChallenge"
+  };
+  const MODE_HINTS = {
+    easy: "modeHintEasy",
+    normal: "modeHintNormal",
+    challenge: "modeHintChallenge"
+  };
   const CJK_RE = /[\u3400-\u9fff]/;
   const SUBSCRIPT_DIGITS = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
   const SUBSCRIPT_TO_DIGIT = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
@@ -3342,7 +3465,8 @@ const UI = {
     progress: { solved: [] },
     active: null,
     theme: "dark",
-    lang: "zh"
+    lang: "zh",
+    mode: "normal"
   };
 
   const modal = {
@@ -3550,6 +3674,8 @@ const UI = {
     dom.guessCount = $("guessCount");
     dom.starCount = $("starCount");
     dom.sampleLinks = $("sampleLinks");
+    dom.modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+    dom.modeHint = $("modeHint");
     dom.btnNewSample = $("btnNewSample");
     dom.btnGiveUp = $("btnGiveUp");
     dom.log = $("log");
@@ -3624,6 +3750,84 @@ const UI = {
     } catch (error) {
       // Language selection still works without persistence.
     }
+  }
+
+  function loadMode() {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEYS.mode);
+    } catch (error) {
+      saved = null;
+    }
+    if (saved && MODE_LEVELS[saved]) {
+      state.mode = saved;
+      return;
+    }
+    let fallback = "normal";
+    const active = readStorage(STORAGE_KEYS.active, null);
+    if (active && gasById.has(active.gasId) && GAS_LEVELS[active.gasId] === "extension") {
+      fallback = "challenge";
+    }
+    state.mode = fallback;
+    saveMode();
+  }
+
+  function saveMode() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.mode, state.mode);
+    } catch (error) {
+      // Mode selection still works without persistence.
+    }
+  }
+
+  function modeGases(mode = state.mode) {
+    const levels = MODE_LEVELS[mode] || MODE_LEVELS.normal;
+    return GASES.filter((gas) => levels.includes(GAS_LEVELS[gas.id]));
+  }
+
+  function modeTotal(mode = state.mode) {
+    return modeGases(mode).length;
+  }
+
+  function modeName(mode = state.mode) {
+    return t(MODE_NAMES[mode] || MODE_NAMES.normal);
+  }
+
+  function isModeMastered(mode = state.mode) {
+    return modeGases(mode).every((gas) => getBestStars(gas.id) === 3);
+  }
+
+  function renderModeUi() {
+    if (dom.modeButtons) {
+      for (const button of dom.modeButtons) {
+        const active = button.getAttribute("data-mode") === state.mode;
+        button.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+    if (dom.modeHint) {
+      dom.modeHint.textContent = t(MODE_HINTS[state.mode] || MODE_HINTS.normal, {
+        count: modeTotal()
+      });
+    }
+  }
+
+  function switchMode(nextMode) {
+    if (!MODE_LEVELS[nextMode] || nextMode === state.mode) return;
+    if (state.active && state.active.status === "active" && state.active.events.length > 0) {
+      if (!window.confirm(t("confirmModeSwitch"))) return;
+    }
+    state.mode = nextMode;
+    saveMode();
+    if (state.active) {
+      const oldGasId = state.active.gasId;
+      state.active = null;
+      createSample(oldGasId);
+    } else {
+      createSample(null);
+    }
+    if (dom.formulaInput) dom.formulaInput.value = "";
+    renderAll();
+    toast(t("toastModeSwitched", { mode: modeName() }));
   }
 
   function applyStaticLanguage() {
@@ -3804,8 +4008,9 @@ const UI = {
   }
 
   function chooseNewGas(excludeId) {
-    let pool = GASES.filter((gas) => getBestStars(gas.id) < 3);
-    if (pool.length === 0) pool = GASES.slice();
+    const available = modeGases();
+    let pool = available.filter((gas) => getBestStars(gas.id) < 3);
+    if (pool.length === 0) pool = available.slice();
     if (pool.length > 1 && excludeId) {
       const withoutCurrent = pool.filter((gas) => gas.id !== excludeId);
       if (withoutCurrent.length > 0) pool = withoutCurrent;
@@ -3832,8 +4037,8 @@ const UI = {
 
   function buildIntroHtml() {
     if (!state.active || state.active.status !== "active") return "";
-    const allMasteredNote = isAllMastered()
-      ? `<p>${t("introAllMastered", { total: GASES.length })}</p>`
+    const allMasteredNote = isModeMastered()
+      ? `<p>${t("introAllMastered", { total: modeTotal(), mode: modeName() })}</p>`
       : "";
     return `
       <section class="intro-card">
@@ -3985,6 +4190,7 @@ const UI = {
   function renderAll() {
     const gas = getActiveGas();
     if (!gas) return;
+    renderModeUi();
     renderSamplePanel();
     renderLog();
     renderControls();
@@ -4135,7 +4341,10 @@ const UI = {
       batch: MAX_TESTS_PER_BATCH,
       threeStar: THREE_STAR_LIMIT,
       twoStar: TWO_STAR_LIMIT,
-      total: GASES.length
+      total: GASES.length,
+      coreCount: modeTotal("easy"),
+      normalCount: modeTotal("normal"),
+      challengeCount: modeTotal("challenge")
     });
     dom.modalFoot.innerHTML = `
       <button type="button" class="ghost-btn" data-action="reset-progress">${t("helpReset")}</button>
@@ -4455,6 +4664,8 @@ const UI = {
       renderAll();
       if (isAllMastered()) {
         toast(t("toastAllMastered", { total: GASES.length }));
+      } else if (isModeMastered()) {
+        toast(t("toastModeMastered", { total: modeTotal(), mode: modeName() }));
       } else {
         toast(t("toastCorrect", { stars: earnedStars }));
       }
@@ -4510,7 +4721,9 @@ const UI = {
     createSample(oldGasId);
     dom.formulaInput.value = "";
     renderAll();
-    if (isAllMastered()) toast(t("toastReviewMode", { total: GASES.length }));
+    if (isModeMastered()) {
+      toast(t("toastReviewMode", { total: modeTotal(), mode: modeName() }));
+    }
   }
 
   function handleNext() {
@@ -4601,6 +4814,11 @@ const UI = {
     dom.btnHelp.addEventListener("click", openHelpModal);
     dom.btnTheme.addEventListener("click", toggleTheme);
     if (dom.btnLang) dom.btnLang.addEventListener("click", toggleLanguage);
+    if (dom.modeButtons) {
+      for (const button of dom.modeButtons) {
+        button.addEventListener("click", () => switchMode(button.getAttribute("data-mode")));
+      }
+    }
     dom.btnNewSample.addEventListener("click", () => startNewSample(true));
     dom.btnGiveUp.addEventListener("click", handleGiveUp);
     dom.btnChemical.addEventListener("click", () => openTestModal("chemical"));
@@ -4622,6 +4840,7 @@ const UI = {
     cacheDom();
     loadLanguage();
     loadTheme();
+    loadMode();
     applyStaticLanguage();
     loadProgress();
     if (!loadActive()) {
