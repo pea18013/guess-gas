@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061416">
+  <meta name="description" content="猜氣：用化學檢驗與儀器檢驗，推理出未知純氣體的化學式。">
+  <title>猜氣 · 未知氣體實驗室</title>
+  <style>
+/*__CSS__*/
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚗️</div>
+        <div>
+          <h1 data-i18n="brandTitle">猜氣</h1>
+          <p data-i18n="brandSubtitle">未知氣體實驗室</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnGallery" class="icon-btn" type="button" aria-label="氣體圖鑑" data-i18n-aria="galleryButtonAria">📖</button>
+        <button id="btnHelp" class="icon-btn" type="button" aria-label="遊玩說明" data-i18n-aria="helpButtonAria">?</button>
+        <button id="btnLang" class="icon-btn lang-btn" type="button" aria-label="切換至英文版">EN</button>
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="切換至淺色外觀">☀</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="sample-panel" aria-labelledby="sampleTitle">
+        <div class="sample-head">
+          <div>
+            <h2 id="sampleTitle">未知純氣體</h2>
+          </div>
+          <button id="progressChip" class="progress-chip" type="button" aria-label="打開氣體圖鑑">已破解 0/100</button>
+        </div>
+        <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
+          <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
+          <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0 / 5</strong></div>
+          <div class="stat"><span data-i18n="statStars">三星</span><strong id="starCount">0 / 100</strong></div>
+        </div>
+        <div class="sample-links" id="sampleLinks">
+          <button id="btnNewSample" class="link-btn" type="button" data-i18n="newSample">換一個樣本</button>
+          <button id="btnGiveUp" class="link-btn danger" type="button" data-i18n="giveUp">公布答案</button>
+        </div>
+      </section>
+
+      <section class="log-panel" aria-label="實驗紀錄" data-i18n-aria="logAria">
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer id="composer" class="composer">
+      <div class="test-row">
+        <button id="btnChemical" class="test-btn" type="button" data-i18n="chemicalButton">🧪 化學檢驗</button>
+        <button id="btnInstrument" class="test-btn" type="button" data-i18n="instrumentButton">🔬 儀器檢驗</button>
+      </div>
+      <form id="guessForm" class="guess-form" novalidate>
+        <label class="sr-only" for="formulaInput" data-i18n="formulaLabel">輸入未知氣體的化學式</label>
+        <input id="formulaInput" name="formula" type="text" placeholder="輸入化學式，例如 CO₂" data-i18n-placeholder="formulaPlaceholder" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button id="btnGuess" class="primary-btn" type="submit" data-i18n="identifyButton">鑑定</button>
+      </form>
+      <p id="formulaHelper" class="formula-helper" data-i18n="formulaHelper">只接受化學式，可用 CO2 或 CO₂；大小寫不拘。</p>
+    </footer>
+
+    <div id="nextBar" class="next-bar" hidden>
+      <button id="btnNext" class="primary-btn" type="button" data-i18n="nextButton">下一個樣本</button>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p id="modalEyebrow" class="eyebrow"></p>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <button id="modalClose" class="icon-btn modal-close" type="button" aria-label="關閉" data-i18n-aria="closeAria">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p style="padding: 24px; color: #e8f7f4;">這個遊戲需要啟用 JavaScript。 / This game requires JavaScript.</p>
+  </noscript>
+
+  <script>
+/*__DATA__*/
+/*__I18N__*/
+/*__APP__*/
+  </script>
+</body>
+</html>
