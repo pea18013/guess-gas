@@ -1,0 +1,4645 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061416">
+  <meta name="description" content="猜氣：用化學檢驗與儀器檢驗，推理出未知純氣體的化學式。">
+  <title>猜氣 · 未知氣體實驗室</title>
+  <style>
+/* 猜氣 · 未知氣體實驗室 */
+:root {
+  color-scheme: dark;
+  --bg: #061416;
+  --bg-glow-a: rgba(67, 214, 192, 0.14);
+  --bg-glow-b: rgba(232, 180, 102, 0.09);
+  --surface: rgba(11, 35, 38, 0.86);
+  --surface-solid: #0d282c;
+  --surface-2: rgba(20, 54, 57, 0.72);
+  --border: rgba(131, 207, 198, 0.16);
+  --border-strong: rgba(131, 207, 198, 0.34);
+  --text: #e8f7f4;
+  --muted: #a1bfbe;
+  --faint: #779797;
+  --accent: #4fd8c4;
+  --accent-2: #b4fff2;
+  --accent-ink: #05231f;
+  --amber: #e8b466;
+  --danger: #ff9191;
+  --success: #7fe0ad;
+  --shadow: 0 22px 70px rgba(0, 0, 0, 0.32);
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eef7f4;
+  --bg-glow-a: rgba(10, 143, 125, 0.10);
+  --bg-glow-b: rgba(170, 110, 26, 0.08);
+  --surface: rgba(255, 255, 255, 0.90);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(222, 240, 236, 0.80);
+  --border: rgba(15, 83, 77, 0.18);
+  --border-strong: rgba(15, 83, 77, 0.38);
+  --text: #0c292a;
+  --muted: #496969;
+  --faint: #708989;
+  --accent: #0f8f7d;
+  --accent-2: #0b6d5e;
+  --accent-ink: #f3fffc;
+  --amber: #9a6512;
+  --danger: #bb3e3e;
+  --success: #1d8954;
+  --shadow: 0 20px 50px rgba(18, 83, 78, 0.17);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(circle at 88% 4%, var(--bg-glow-a), transparent 34%),
+    radial-gradient(circle at 0% 96%, var(--bg-glow-b), transparent 32%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input { font: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.eyebrow {
+  margin: 0;
+  font: 600 10px/1.3 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 760px);
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: 10px 14px 0;
+}
+.main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(79, 216, 196, 0.17), rgba(79, 216, 196, 0.03));
+  font-size: 20px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+}
+.brand p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+}
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 18px;
+}
+.icon-btn:hover { border-color: var(--border-strong); }
+.lang-btn {
+  font: 700 10px/1 var(--font);
+  letter-spacing: 0.02em;
+}
+.sample-panel {
+  flex: 0 0 auto;
+  position: relative;
+  padding: 13px 15px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.sample-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.65;
+}
+.sample-panel.ended {
+  border-color: var(--border-strong);
+}
+.sample-panel.ended h2 {
+  color: var(--accent-2);
+}
+.sample-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sample-panel h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.progress-chip {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent-2);
+  font: 600 10px/1.2 var(--mono);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.progress-chip:hover { border-color: var(--border-strong); }
+.stats {
+  display: flex;
+  gap: 8px;
+  margin-top: 11px;
+}
+.stat {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.stat span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+}
+.stat strong {
+  font: 600 15px/1.2 var(--mono);
+  color: var(--text);
+}
+.sample-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 7px;
+}
+.link-btn {
+  min-height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--accent); }
+.link-btn.danger { color: var(--faint); }
+.link-btn.danger:hover { color: var(--danger); }
+.log-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 1px 2px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.log::-webkit-scrollbar { width: 5px; }
+.log::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.card {
+  flex: 0 0 auto;
+  padding: 12px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.intro-card {
+  padding: 12px 13px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.intro-card strong { color: var(--text); font-weight: 600; }
+.intro-card p { margin: 0 0 3px; }
+.intro-card p:last-child { margin-bottom: 0; }
+.intro-card .intro-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font: 600 10px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  min-width: 0;
+}
+.chip {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 600 9.5px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+}
+.chip.instrument { color: var(--accent-2); }
+.card-title {
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.card-desc {
+  margin: 0 0 7px;
+  color: var(--faint);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.test-result {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.instrument-card .test-result {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.guess-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+.guess-mark {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 700 14px/1 var(--font);
+}
+.guess-card.wrong .guess-mark {
+  color: var(--danger);
+  border: 1px solid rgba(255, 145, 145, 0.35);
+  background: rgba(255, 145, 145, 0.08);
+}
+.guess-card.correct .guess-mark {
+  color: var(--success);
+  border: 1px solid rgba(127, 224, 173, 0.35);
+  background: rgba(127, 224, 173, 0.08);
+}
+.guess-text { min-width: 0; margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.guess-text strong { color: var(--text); }
+.guess-formula {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.result-card {
+  flex: 0 0 auto;
+  padding: 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(155deg, rgba(79, 216, 196, 0.12), var(--surface) 58%);
+}
+.log > :last-child { animation: card-in 160ms ease-out both; }
+.result-card.failed, .result-card.gaveup {
+  background: linear-gradient(155deg, rgba(232, 180, 102, 0.10), var(--surface) 58%);
+}
+.result-kicker {
+  color: var(--accent);
+  font: 600 10.5px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+}
+.result-card.failed .result-kicker, .result-card.gaveup .result-kicker { color: var(--amber); }
+.result-main {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.result-formula {
+  color: var(--text);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.result-name {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.result-stars {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.result-stars-glyphs {
+  color: var(--amber);
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.result-stars-copy {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.result-tag {
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 600 9.5px/1.2 var(--mono);
+}
+.result-info {
+  margin: 11px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.result-meta {
+  margin-top: 10px;
+  color: var(--faint);
+  font: 500 10.5px/1.4 var(--mono);
+}
+.composer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0 calc(9px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--bg) 28%);
+}
+.test-row { display: flex; gap: 8px; }
+.test-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.test-btn:hover:not(:disabled) { border-color: var(--border-strong); }
+.test-btn:disabled { opacity: 0.42; }
+.guess-form { display: flex; gap: 8px; }
+.guess-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  caret-color: var(--accent);
+  font-size: 16px;
+}
+.guess-form input::placeholder { color: var(--faint); }
+.formula-helper {
+  min-height: 15px;
+  margin: -2px 2px 0;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.primary-btn {
+  min-height: 48px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.primary-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.primary-btn:disabled { opacity: 0.45; }
+.ghost-btn {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ghost-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.next-bar {
+  flex: 0 0 auto;
+  padding: 10px 0 calc(13px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--bg) 30%);
+}
+.next-bar .primary-btn { width: 100%; min-height: 50px; font-size: 15px; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: min(88dvh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--surface-solid);
+  box-shadow: var(--shadow);
+}
+.modal-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 9px;
+}
+.modal-head h2 {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 21px;
+  line-height: 1.25;
+}
+.modal-close {
+  width: 44px;
+  height: 44px;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 17px;
+}
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.modal-body::-webkit-scrollbar { width: 5px; }
+.modal-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+.modal-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--surface-solid);
+}
+.modal-foot-info {
+  color: var(--muted);
+  font: 500 11px/1.45 var(--mono);
+}
+.modal-foot .primary-btn { min-height: 44px; }
+.search-wrap { margin: 2px 0 11px; }
+.search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+.search-input::placeholder { color: var(--faint); }
+.test-list { display: flex; flex-direction: column; gap: 7px; }
+.test-option {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+.test-option:not(:disabled):hover { border-color: var(--border-strong); }
+.test-option[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(79, 216, 196, 0.12);
+}
+.test-option:disabled { opacity: 0.45; }
+.test-tick {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--accent-ink);
+  font: 700 12px/1 var(--font);
+}
+.test-option[aria-pressed="true"] .test-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.test-option-copy { min-width: 0; flex: 1; }
+.test-option-name {
+  display: block;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.test-option-desc {
+  display: block;
+  margin-top: 3px;
+  color: var(--faint);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+.used-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--faint);
+  font: 600 9px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.cost-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent);
+  font: 600 9px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.empty-tests { padding: 6px 2px 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.help-section { margin-top: 13px; }
+.help-section:first-child { margin-top: 2px; }
+.help-section h3 {
+  margin: 0 0 5px;
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+.help-section p {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.help-section p:last-child { margin-bottom: 0; }
+.help-section .warning { color: var(--amber); }
+.help-section code {
+  padding: 1px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.gallery-summary {
+  margin: 2px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.gallery-summary strong {
+  color: var(--accent-2);
+  font-family: var(--mono);
+}
+.gallery-note {
+  margin: -4px 0 12px;
+  color: var(--faint);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.gallery-empty {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 11px;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.gallery-section { margin-top: 15px; }
+.gallery-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 7px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.gallery-heading span {
+  color: var(--muted);
+  font: 600 10px/1.2 var(--mono);
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.gallery-entry { min-width: 0; }
+.gallery-entry.expanded { grid-column: 1 / -1; }
+.gallery-card {
+  width: 100%;
+  min-height: 62px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+}
+.gallery-card.solved {
+  border-left: 3px solid var(--accent);
+  border-color: var(--border-strong);
+  border-left-color: var(--accent);
+  background: linear-gradient(155deg, rgba(79, 216, 196, 0.10), var(--surface) 68%);
+  cursor: pointer;
+}
+.gallery-card.solved:hover { filter: brightness(1.08); }
+.gallery-card.solved.mastered {
+  border-left-color: var(--amber);
+  background: linear-gradient(155deg, rgba(232, 180, 102, 0.11), var(--surface) 68%);
+}
+.gallery-card.attempted {
+  border-left: 3px solid var(--amber);
+  border-color: var(--border);
+  border-left-color: var(--amber);
+  background: rgba(232, 180, 102, 0.05);
+  cursor: pointer;
+}
+.gallery-card.attempted:hover { filter: brightness(1.08); }
+.gallery-card.attempted .gallery-stars { opacity: 0.55; }
+.gallery-card.locked {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.48;
+}
+.gallery-card.locked .gallery-name { color: var(--faint); }
+.gallery-formula {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.gallery-name {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.gallery-lock {
+  color: var(--faint);
+  font: 700 18px/1 var(--mono);
+}
+.gallery-stars {
+  color: var(--amber);
+  font-size: 14px;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+}
+.gallery-status {
+  color: var(--amber);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.gallery-entry.expanded .gallery-card {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.gallery-detail {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.gallery-info {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.gallery-meta {
+  margin: 8px 0 0;
+  color: var(--faint);
+  font: 500 10.5px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.gallery-practice-btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.practice-intro {
+  margin: 2px 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.practice-intro strong { color: var(--text); }
+.practice-section { margin-top: 14px; }
+.practice-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 7px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.practice-heading span {
+  color: var(--faint);
+  font: 600 10px/1.2 var(--mono);
+}
+.practice-test {
+  margin-bottom: 7px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.practice-test-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.practice-test-copy {
+  min-width: 0;
+  flex: 1;
+}
+.practice-run-btn {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+.practice-run-btn:disabled { opacity: 0.55; }
+.practice-result {
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.practice-result.pending { color: var(--faint); }
+@media (min-width: 480px) {
+  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(112px, calc(88px + env(safe-area-inset-bottom)));
+  z-index: 120;
+  max-width: min(90vw, 380px);
+  transform: translateX(-50%);
+  padding: 9px 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+.toast.show { animation: toast-in 160ms ease-out both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 380px) {
+  .app { padding-left: 11px; padding-right: 11px; }
+  .top-actions { gap: 4px; }
+  .top-actions .icon-btn { width: 38px; height: 38px; }
+  .brand-mark { width: 36px; height: 36px; font-size: 18px; }
+  .brand h1 { font-size: 19px; }
+  .brand p { font-size: 10px; }
+  .brand p { letter-spacing: 0.08em; }
+  .sample-panel { padding-left: 12px; padding-right: 12px; }
+  .sample-panel h2 { font-size: 20px; }
+  .test-btn { font-size: 12px; padding: 0 7px; }
+  .stat { padding: 6px 7px; }
+  .stat strong { font-size: 14px; }
+}
+@media (min-width: 381px) and (max-width: 480px) {
+  .top-actions { gap: 6px; }
+  .top-actions .icon-btn { width: 40px; height: 40px; }
+  .brand p { letter-spacing: 0.06em; }
+}
+@media (max-height: 660px) {
+  .app { gap: 7px; }
+  .main-content { gap: 7px; }
+  .sample-panel { padding-top: 10px; padding-bottom: 8px; }
+  .stats { margin-top: 7px; }
+  .sample-links { margin-top: 3px; }
+  .intro-card { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⚗️</div>
+        <div>
+          <h1 data-i18n="brandTitle">猜氣</h1>
+          <p data-i18n="brandSubtitle">未知氣體實驗室</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnGallery" class="icon-btn" type="button" aria-label="氣體圖鑑" data-i18n-aria="galleryButtonAria">📖</button>
+        <button id="btnHelp" class="icon-btn" type="button" aria-label="遊玩說明" data-i18n-aria="helpButtonAria">?</button>
+        <button id="btnLang" class="icon-btn lang-btn" type="button" aria-label="切換至英文版">EN</button>
+        <button id="btnTheme" class="icon-btn" type="button" aria-label="切換至淺色外觀">☀</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="sample-panel" aria-labelledby="sampleTitle">
+        <div class="sample-head">
+          <div>
+            <h2 id="sampleTitle">未知純氣體</h2>
+          </div>
+          <button id="progressChip" class="progress-chip" type="button" aria-label="打開氣體圖鑑">已破解 0/100</button>
+        </div>
+        <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
+          <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
+          <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0 / 5</strong></div>
+          <div class="stat"><span data-i18n="statStars">三星</span><strong id="starCount">0 / 100</strong></div>
+        </div>
+        <div class="sample-links" id="sampleLinks">
+          <button id="btnNewSample" class="link-btn" type="button" data-i18n="newSample">換一個樣本</button>
+          <button id="btnGiveUp" class="link-btn danger" type="button" data-i18n="giveUp">公布答案</button>
+        </div>
+      </section>
+
+      <section class="log-panel" aria-label="實驗紀錄" data-i18n-aria="logAria">
+        <div id="log" class="log" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer id="composer" class="composer">
+      <div class="test-row">
+        <button id="btnChemical" class="test-btn" type="button" data-i18n="chemicalButton">🧪 化學檢驗</button>
+        <button id="btnInstrument" class="test-btn" type="button" data-i18n="instrumentButton">🔬 儀器檢驗</button>
+      </div>
+      <form id="guessForm" class="guess-form" novalidate>
+        <label class="sr-only" for="formulaInput" data-i18n="formulaLabel">輸入未知氣體的化學式</label>
+        <input id="formulaInput" name="formula" type="text" placeholder="輸入化學式，例如 CO₂" data-i18n-placeholder="formulaPlaceholder" maxlength="30" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button id="btnGuess" class="primary-btn" type="submit" data-i18n="identifyButton">鑑定</button>
+      </form>
+      <p id="formulaHelper" class="formula-helper" data-i18n="formulaHelper">只接受化學式，可用 CO2 或 CO₂；大小寫不拘。</p>
+    </footer>
+
+    <div id="nextBar" class="next-bar" hidden>
+      <button id="btnNext" class="primary-btn" type="button" data-i18n="nextButton">下一個樣本</button>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p id="modalEyebrow" class="eyebrow"></p>
+          <h2 id="modalTitle"></h2>
+        </div>
+        <button id="modalClose" class="icon-btn modal-close" type="button" aria-label="關閉" data-i18n-aria="closeAria">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFoot" class="modal-foot"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p style="padding: 24px; color: #e8f7f4;">這個遊戲需要啟用 JavaScript。 / This game requires JavaScript.</p>
+  </noscript>
+
+  <script>
+/* 猜氣 · 未知氣體實驗室 — gas library and test definitions */
+const TEST_LIMIT = 12;
+const GUESS_LIMIT = 5;
+const MAX_TESTS_PER_BATCH = 3;
+const THREE_STAR_LIMIT = 6;
+const TWO_STAR_LIMIT = 12;
+
+const TEST_DEFS = [
+  { id: "appearance", stage: "junior", group: "chemical", name: "外觀", desc: "觀察常溫常壓下的顏色與狀態。", defaultResult: "無色氣體" },
+  { id: "odor", stage: "junior", group: "chemical", name: "氣味（模擬）", desc: "以虛擬感測器模擬氣味；現實中切勿直接嗅聞未知氣體。", defaultResult: "幾乎無味" },
+  { id: "density", stage: "junior", group: "chemical", name: "密度（相對空氣）", desc: "以空氣密度 = 1.00；由分子量估算，顯示至小數點後一位。", defaultResult: null, cost: 2 },
+  { id: "water", stage: "junior", group: "chemical", name: "水溶性／與水作用", desc: "觀察氣體在水中的溶解性或反應；結果只記錄溶解、氣泡、煙霧、顏色或沉澱等現象。", defaultResult: "難溶", cost: 2 },
+  { id: "litmus", stage: "junior", group: "chemical", name: "濕石蕊試紙", desc: "觀察酸性、鹼性或漂白反應。", defaultResult: "不變色" },
+  { id: "combustion", stage: "junior", group: "chemical", name: "燃燒與助燃", desc: "以燃燒木條與餘燼測試可燃性、助燃性與自燃性；火焰顏色、煙霧由「火焰顏色」檢驗提供。不直接顯示反應生成物。", defaultResult: "不燃；使火焰熄滅；不助燃", cost: 2 },
+  { id: "flame", stage: "junior", group: "chemical", name: "火焰顏色", desc: "若樣本可燃，點燃觀察火焰顏色與煙霧（模擬）。", defaultResult: "不可燃（無火焰）" },
+  { id: "limewater", stage: "junior", group: "chemical", name: "澄清石灰水", desc: "把氣體通入澄清石灰水；觀察是否變混濁或出現沉澱。", defaultResult: "無明顯變化" },
+  { id: "ki", stage: "senior", group: "chemical", name: "澱粉—碘化鉀試紙", desc: "測試氧化性；陽性會變藍。", defaultResult: "試紙不變藍" },
+  { id: "kmno4", stage: "senior", group: "chemical", name: "酸性高錳酸鉀", desc: "測試還原性或烯烴；陽性會褪色。", defaultResult: "紫紅色不褪" },
+  { id: "agno3", stage: "senior", group: "chemical", name: "硝酸銀（含氨水確認）", desc: "通入硝酸銀溶液；觀察沉澱顏色，必要時加入氨水測試溶解性。醛類可能出現銀鏡。", defaultResult: "無沉澱" },
+  { id: "cuo", stage: "senior", group: "chemical", name: "灼熱氧化銅", desc: "通過灼熱的黑色氧化銅；觀察固體顏色、水珠與檢驗劑變色等現象。", defaultResult: "黑色氧化銅沒有明顯變化" },
+  { id: "bromine", stage: "senior", group: "chemical", name: "溴水", desc: "通入橙紅色溴水。", defaultResult: "橙紅色不褪" },
+  { id: "marsh", stage: "university", group: "chemical", name: "馬氏試砷法", desc: "模擬馬氏試砷法：樣本與鋅／酸產生的還原性氫氣混合後通過加熱管，觀察管壁會出現哪種鏡（砷、銻、硒、碲、矽、鍺、錫、鉍等）。", defaultResult: "無鏡" },
+  { id: "leadAcetate", stage: "senior", group: "chemical", name: "醋酸鉛試紙", desc: "以濕潤醋酸鉛試紙測試；觀察是否變黑。", defaultResult: "試紙不變黑" },
+  { id: "whiteFume", stage: "senior", group: "chemical", name: "濃鹽酸白煙", desc: "以玻璃棒蘸濃鹽酸靠近樣本；觀察是否產生白煙。", defaultResult: "無白煙" },
+  { id: "nessler", stage: "senior", group: "chemical", name: "Nessler 試劑", desc: "通入 Nessler 試劑；觀察是否出現沉澱或顏色變化。", defaultResult: "無明顯變化" },
+  { id: "pdcl2", stage: "senior", group: "chemical", name: "氯化鈀試紙", desc: "以濕潤氯化鈀試紙接觸樣本；觀察是否變黑。", defaultResult: "試紙不變黑" },
+  { id: "fehling", stage: "senior", group: "chemical", name: "Fehling／Benedict 試液", desc: "與 Fehling 或 Benedict 試液共熱；觀察是否出現磚紅色沉澱。", defaultResult: "無磚紅色沉澱" },
+  { id: "schiff", stage: "senior", group: "chemical", name: "Schiff 試劑", desc: "通入 Schiff 試劑；觀察是否出現粉紅色。", defaultResult: "無粉紅色" },
+  { id: "dnph", stage: "senior", group: "chemical", name: "2,4-DNPH 試劑", desc: "加入 2,4-DNPH 試劑；觀察是否出現黃色或橙色沉澱。", defaultResult: "無黃色或橙色沉澱" },
+  { id: "baCl2", stage: "senior", group: "chemical", name: "氯化鋇（先氧化）", desc: "先以過氧化氫氧化樣本，再加入氯化鋇溶液；觀察是否出現白色沉澱。", defaultResult: "無白色沉澱" },
+  { id: "cucl", stage: "senior", group: "chemical", name: "氯化亞銅氨溶液", desc: "通入氨性氯化亞銅溶液；觀察是否出現紅色沉澱。", defaultResult: "無紅色沉澱" },
+  { id: "ir", group: "instrument", name: "紅外光譜：官能團區", desc: "只看 4000–1500 cm⁻¹ 的官能團特徵吸收帶。", defaultResult: "此區無明顯吸收", cost: 3 },
+  { id: "irFingerprint", group: "instrument", name: "紅外光譜：指紋區", desc: "只看 1500 cm⁻¹ 以下的指紋吸收帶。", defaultResult: "此區無明顯吸收", cost: 3 },
+  { id: "ms", group: "instrument", name: "質譜：分子離子峰", desc: "只看分子離子峰 M⁺ 的 m/z 與同位素型態；碎片要另外檢驗。", defaultResult: "無分子離子峰", cost: 3 },
+  { id: "msFragments", group: "instrument", name: "質譜：碎片峰", desc: "只看主要碎片離子峰；分子離子峰要另外檢驗。", defaultResult: "無明顯碎片峰", cost: 3 },
+  { id: "uvvis", group: "instrument", name: "紫外—可見吸收", desc: "200 nm 以上有無明顯吸收。", defaultResult: "200 nm 以上無明顯吸收" },
+  { id: "para", group: "instrument", name: "順磁性", desc: "測試是否有未成對電子。", defaultResult: "抗磁性" },
+  { id: "dipole", group: "instrument", name: "偶極矩", desc: "測定分子極性。", defaultResult: "0 D（非極性）", cost: 3 },
+  { id: "discharge", group: "instrument", name: "放電光譜", desc: "低壓放電管的特徵顏色（教學簡化）。", defaultResult: "無明顯特徵顏色" },
+  { id: "radioactivity", group: "instrument", name: "放射性檢測", desc: "以 α／β／γ 偵測器測量樣本的放射性。", defaultResult: "無明顯放射性（背景水平）" }
+];
+
+const GAS_LIBRARY = [
+  {
+    id: "h2", formula: "H2", name: "氫氣", mw: 2.016, accept: ["H2"], kind: "元素氣體",
+    tests: {
+        combustion: "可燃；點燃有「噗」聲；不助燃",
+        flame: "淡藍色（幾乎無色）",
+        cuo: "黑色固體變紅；管壁出現水珠，白色粉末變藍",
+        ms: "M⁺ m/z 2",
+        discharge: "粉紅／淡紫色"
+      },
+    info: "最輕的氣體；用於合成氨、燃料電池與氫化反應。與空氣混合極易爆炸。"
+  },
+  {
+    id: "he", formula: "He", name: "氦氣", mw: 4.003, accept: ["He"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 4",
+        discharge: "米白／橙黃色"
+      },
+    info: "惰性稀有氣體；用於低溫超導冷卻、氣球與呼吸混合氣。"
+  },
+  {
+    id: "ch4", formula: "CH4", name: "甲烷", mw: 16.04, accept: ["CH4"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃；不助燃",
+        flame: "淡藍色",
+        cuo: "黑色固體變紅；管壁出現水珠",
+        ir: "3019、2917、1534 cm⁻¹",
+        irFingerprint: "1306 cm⁻¹",
+        ms: "M⁺ m/z 16",
+        msFragments: "碎片 15、14"
+      },
+    info: "天然氣主成分；用作燃料。與空氣混合可燃，也是溫室氣體。"
+  },
+  {
+    id: "nh3", formula: "NH3", name: "氨", mw: 17.03, accept: ["NH3"], kind: "無機氣體",
+    tests: {
+        whiteFume: "白煙",
+        nessler: "黃褐色沉澱",
+        odor: "強烈刺鼻（氨味）",
+        water: "極易溶（1:700）",
+        litmus: "變藍",
+        combustion: "在氧中可燃；不助燃",
+        flame: "淡黃綠色",
+        cuo: "黑色固體變紅；管壁出現水珠",
+        ir: "3337、1627 cm⁻¹",
+        irFingerprint: "950 cm⁻¹",
+        ms: "M⁺ m/z 17",
+        msFragments: "碎片 16、15",
+        dipole: "1.47 D"
+      },
+    info: "刺激性、具腐蝕性；用於肥料、製冷與工業合成。高濃度有毒，會刺激呼吸道。"
+  },
+  {
+    id: "ne", formula: "Ne", name: "氖氣", mw: 20.18, accept: ["Ne"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 20",
+        discharge: "橙紅色"
+      },
+    info: "惰性稀有氣體；放電時發橙紅光，用於霓虹燈與雷射。"
+  },
+  {
+    id: "co", formula: "CO", name: "一氧化碳", mw: 28.01, accept: ["CO"], kind: "無機氣體",
+    tests: {
+        pdcl2: "試紙變黑",
+        combustion: "可燃；不助燃",
+        flame: "淡藍色",
+        cuo: "黑色固體變紅；沒有明顯水珠",
+        ir: "2143 cm⁻¹",
+        ms: "M⁺ m/z 28",
+        msFragments: "碎片 12、16",
+        dipole: "0.112 D"
+      },
+    info: "無色無味但劇毒，會與血紅素結合。用於冶金與化學合成。"
+  },
+  {
+    id: "n2", formula: "N2", name: "氮氣", mw: 28.01, accept: ["N2"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 28",
+        msFragments: "碎片 14",
+        discharge: "紫色"
+      },
+    info: "空氣主成分；用於惰性保護、低溫冷凍與氣體填充。"
+  },
+  {
+    id: "no", formula: "NO", name: "一氧化氮", mw: 30.01, accept: ["NO"], kind: "無機氣體",
+    tests: {
+        combustion: "不燃；在空氣中逐漸變成紅棕色；不助燃",
+        ir: "1876 cm⁻¹",
+        ms: "M⁺ m/z 30",
+        msFragments: "碎片 14、16",
+        para: "順磁性（一個未成對電子）",
+        dipole: "0.159 D"
+      },
+    info: "無色氣體，接觸空氣會變成紅棕色 NO₂。是重要的信號分子，也有毒性。"
+  },
+  {
+    id: "o2", formula: "O2", name: "氧氣", mw: 32, accept: ["O2"], kind: "元素氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        combustion: "不燃；強力助燃（餘燼復燃，燃燒木條更旺）",
+        ms: "M⁺ m/z 32",
+        msFragments: "碎片 16",
+        para: "順磁性（兩個未成對電子）",
+        discharge: "淡藍白色"
+      },
+    info: "支持燃燒；用於醫療、鋼鐵、潛水與氧化反應。高濃度環境會增加火災風險。"
+  },
+  {
+    id: "h2s", formula: "H2S", name: "硫化氫", mw: 34.08, accept: ["H2S"], kind: "無機氣體",
+    tests: {
+        baCl2: "白色沉澱",
+        odor: "臭蛋味",
+        water: "可溶（1:2.6）",
+        litmus: "弱酸性：淡紅",
+        combustion: "可燃",
+        flame: "淡藍色",
+        kmno4: "紫紅色褪去，溶液出現淡黃色混濁",
+        agno3: "黑色沉澱；不溶於氨水",
+        bromine: "橙紅色褪去",
+        leadAcetate: "試紙變黑",
+        ir: "2615 cm⁻¹",
+        irFingerprint: "1183 cm⁻¹",
+        ms: "M⁺ m/z 34",
+        msFragments: "碎片 33、32",
+        dipole: "0.97 D"
+      },
+    info: "臭蛋味、劇毒；高濃度會嗅覺疲勞。天然氣與硫化物腐敗時可能產生。"
+  },
+  {
+    id: "hcl", formula: "HCl", name: "氯化氫", mw: 36.46, accept: ["HCl"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "極易溶（1:500）；冒白煙",
+        litmus: "變紅",
+        agno3: "白色沉澱；溶於稀氨水",
+        ir: "2886 cm⁻¹",
+        ms: "M⁺ m/z 36/38（3:1）",
+        msFragments: "Cl⁺ 35/37",
+        dipole: "1.08 D"
+      },
+    info: "刺鼻、腐蝕性；溶於水形成鹽酸。用於化工合成、金屬清潔與 PVC 製造。"
+  },
+  {
+    id: "ar", formula: "Ar", name: "氬氣", mw: 39.95, accept: ["Ar"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 40",
+        discharge: "紫羅蘭色"
+      },
+    info: "惰性稀有氣體；用於焊接保護、照明與絕緣氣體。"
+  },
+  {
+    id: "co2", formula: "CO2", name: "二氧化碳", mw: 44.01, accept: ["CO2"], kind: "無機氣體",
+    tests: {
+        water: "可溶（1:1）",
+        litmus: "變紅（弱酸性）",
+        limewater: "乳白色混濁；過量時沉澱溶解",
+        ir: "2349 cm⁻¹",
+        irFingerprint: "667 cm⁻¹",
+        ms: "M⁺ m/z 44",
+        msFragments: "碎片 28、16"
+      },
+    info: "溫室氣體；用於飲料碳酸化、乾冰與滅火。高濃度會造成窒息。"
+  },
+  {
+    id: "n2o", formula: "N2O", name: "氧化亞氮", mw: 44.01, accept: ["N2O"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        odor: "微甜味",
+        water: "可溶（1:1.5）",
+        combustion: "不燃；可助燃（餘燼復燃）",
+        ir: "2224 cm⁻¹",
+        irFingerprint: "1285、589 cm⁻¹",
+        ms: "M⁺ m/z 44",
+        msFragments: "碎片 30、28、16",
+        dipole: "0.166 D"
+      },
+    info: "俗稱笑氣；用作麻醉與推進劑，也可助燃。濫用有缺氧與神經損傷風險。"
+  },
+  {
+    id: "no2", formula: "NO2", name: "二氧化氮", mw: 46.01, accept: ["NO2"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "紅棕色",
+        odor: "刺鼻",
+        water: "與水反應；紅棕色氣體逐漸褪色",
+        litmus: "變紅",
+        combustion: "不燃；強氧化性，可助燃某些物質",
+        ki: "試紙變藍（強氧化性）",
+        ir: "1618 cm⁻¹",
+        irFingerprint: "1318、750 cm⁻¹",
+        ms: "M⁺ m/z 46",
+        msFragments: "碎片 30、16",
+        uvvis: "200–400 nm 強吸收；可見光吸收（紅棕色）",
+        para: "順磁性（一個未成對電子）",
+        dipole: "0.316 D"
+      },
+    info: "紅棕色刺激性氣體；主要空氣污染物之一，遇水形成硝酸。與 N₂O₄ 存在平衡。"
+  },
+  {
+    id: "o3", formula: "O3", name: "臭氧", mw: 48, accept: ["O3"], kind: "元素氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "淡藍色",
+        odor: "雷雨後般的腥味",
+        water: "微溶",
+        litmus: "漂白",
+        combustion: "不燃；強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        irFingerprint: "1042、701 cm⁻¹",
+        ms: "M⁺ m/z 48",
+        msFragments: "碎片 32、16",
+        uvvis: "200–300 nm 強吸收；可見光有弱 Chappuis 帶",
+        dipole: "0.533 D"
+      },
+    info: "強氧化劑；平流層臭氧可阻擋紫外線，地面臭氧則是污染物，會刺激呼吸道。"
+  },
+  {
+    id: "hf", formula: "HF", name: "氟化氫", mw: 20.01, accept: ["HF"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "極易溶；冒白煙",
+        litmus: "變紅",
+        limewater: "白色沉澱",
+        ir: "4138 cm⁻¹",
+        ms: "M⁺ m/z 20",
+        msFragments: "F⁺ 19",
+        dipole: "1.82 D"
+      },
+    info: "劇毒且腐蝕性強；溶於水成氫氟酸，能侵蝕玻璃，灼傷可深入組織。"
+  },
+  {
+    id: "sih4", formula: "SiH4", name: "矽烷", mw: 32.12, accept: ["SiH4"], kind: "無機氣體",
+    tests: {
+        odor: "微弱刺鼻（純度不定）",
+        water: "難溶",
+        combustion: "自燃；在空氣中自行燃燒",
+        flame: "明亮淡藍色",
+        marsh: "通過加熱管後，管壁出現褐黑色矽鏡（Si）",
+        ir: "2189 cm⁻¹",
+        irFingerprint: "914 cm⁻¹",
+        ms: "M⁺ m/z 32",
+        msFragments: "碎片 31、30、28"
+      },
+    info: "在空氣中會自燃；半導體製程用來沉積矽薄膜。"
+  },
+  {
+    id: "ph3", formula: "PH3", name: "磷化氫", mw: 34, accept: ["PH3"], kind: "無機氣體",
+    tests: {
+        odor: "蒜臭／魚腥味",
+        water: "微溶",
+        combustion: "可燃；含雜質時易自燃",
+        flame: "淡黃綠色，冒白色煙霧",
+        kmno4: "紫紅色褪去",
+        agno3: "黑色沉澱；不溶於氨水",
+        ir: "2321 cm⁻¹",
+        irFingerprint: "992 cm⁻¹",
+        ms: "M⁺ m/z 34",
+        msFragments: "碎片 33、31",
+        dipole: "0.574 D"
+      },
+    info: "劇毒、可燃；用於半導體與燻蒸。純磷化氫氣味很淡，不純時有蒜臭。"
+  },
+  {
+    id: "hcn", formula: "HCN", name: "氰化氫", mw: 27.03, accept: ["HCN"], kind: "無機氣體",
+    tests: {
+        odor: "苦杏仁味（部分人無法聞出）",
+        water: "極易溶",
+        litmus: "弱酸性：淡紅",
+        combustion: "可燃",
+        flame: "淡藍色",
+        agno3: "白色沉澱；溶於氨水",
+        ir: "3311、2097 cm⁻¹",
+        irFingerprint: "712 cm⁻¹",
+        ms: "M⁺ m/z 27",
+        msFragments: "碎片 26、25",
+        dipole: "2.98 D"
+      },
+    info: "劇毒，會抑制細胞呼吸；沸點接近室溫。用於化學合成與燻蒸。"
+  },
+  {
+    id: "hcho", formula: "CH2O", name: "甲醛", mw: 30.03, accept: ["CH2O","HCHO"], kind: "有機氣體",
+    tests: {
+        nessler: "黃色逐漸轉灰黑色沉澱",
+        fehling: "磚紅色沉澱",
+        schiff: "粉紅色",
+        dnph: "黃色沉澱",
+        odor: "刺激嗆鼻",
+        water: "極易溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        kmno4: "紫紅色褪去",
+        agno3: "與氨性硝酸銀共熱後，管壁出現銀色鏡面",
+        bromine: "橙紅色褪去",
+        ir: "2782、1740、1500 cm⁻¹",
+        irFingerprint: "1249 cm⁻¹",
+        ms: "M⁺ m/z 30",
+        msFragments: "碎片 29、28",
+        uvvis: "250–300 nm 有吸收（C=O n→π*）",
+        dipole: "2.33 D"
+      },
+    info: "刺激性、致癌；甲醛水溶液即福馬林。常用於樹脂與消毒，但需嚴格防護。"
+  },
+  {
+    id: "c2h2", formula: "C2H2", name: "乙炔", mw: 26.04, accept: ["C2H2","HCCH"], kind: "有機氣體",
+    tests: {
+        cucl: "紅色沉澱",
+        odor: "幾乎無味（工業品有大蒜味）",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "明亮黃白色，有黑煙",
+        kmno4: "紫紅色褪去",
+        agno3: "加入氨性硝酸銀後，出現白色／類白色沉澱",
+        bromine: "橙紅色褪去",
+        ir: "3374 cm⁻¹",
+        irFingerprint: "730 cm⁻¹",
+        ms: "M⁺ m/z 26",
+        msFragments: "碎片 25、24"
+      },
+    info: "焊接用氣；與氧燃燒溫度高。與空氣混合易爆，受壓可能分解。"
+  },
+  {
+    id: "c2h4", formula: "C2H4", name: "乙烯", mw: 28.05, accept: ["C2H4","H2CCH2"], kind: "有機氣體",
+    tests: {
+        odor: "微弱甜味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "明亮黃色，有黑煙",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        ir: "3105、3020 cm⁻¹",
+        irFingerprint: "1444、949 cm⁻¹",
+        ms: "M⁺ m/z 28",
+        msFragments: "碎片 27、26"
+      },
+    info: "植物荷爾蒙；用於聚乙烯製造與水果催熟。易燃，與空氣混合會爆炸。"
+  },
+  {
+    id: "c2h6", formula: "C2H6", name: "乙烷", mw: 30.07, accept: ["C2H6","CH3CH3"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2954 cm⁻¹",
+        irFingerprint: "1468、1379、823 cm⁻¹",
+        ms: "M⁺ m/z 30",
+        msFragments: "碎片 29、28、15"
+      },
+    info: "天然氣成分之一；常用作裂解製乙烯的原料。"
+  },
+  {
+    id: "c3h8", formula: "C3H8", name: "丙烷", mw: 44.1, accept: ["C3H8","CH3CH2CH3"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2968 cm⁻¹",
+        irFingerprint: "1462、1378、1054 cm⁻¹",
+        ms: "M⁺ m/z 44",
+        msFragments: "碎片 43、29、27",
+        dipole: "0.08 D（極弱極性）"
+      },
+    info: "液化石油氣主要成分之一；用於烹飪、取暖與汽車燃料。"
+  },
+  {
+    id: "f2", formula: "F2", name: "氟氣", mw: 38, accept: ["F2"], kind: "元素氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "淡黃色",
+        odor: "刺鼻",
+        water: "與水劇烈反應；冒白煙並產生氣泡",
+        litmus: "先紅後漂白",
+        combustion: "不燃；強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        ms: "M⁺ m/z 38",
+        msFragments: "碎片 19",
+        uvvis: "可見光藍區有弱吸收（淡黃色）"
+      },
+    info: "極強氧化劑；劇毒、腐蝕性強，能與許多物質猛烈反應。"
+  },
+  {
+    id: "cl2", formula: "Cl2", name: "氯氣", mw: 70.9, accept: ["Cl2"], kind: "元素氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "黃綠色",
+        odor: "刺鼻、漂白味",
+        water: "可溶（1:2）；溶液呈淺黃綠色，有漂白味",
+        litmus: "先紅後漂白",
+        combustion: "不燃；一般不助燃；強氧化性",
+        ki: "試紙變藍（強氧化性）",
+        agno3: "白色沉澱；溶於稀氨水",
+        ms: "M⁺ m/z 70/72/74（9:6:1）",
+        msFragments: "Cl⁺ 35/37",
+        uvvis: "吸收可見藍光（呈黃綠色）；UV 約 330 nm"
+      },
+    info: "黃綠色、劇毒；用於水處理、漂白與 PVC 製造。高濃度會嚴重刺激呼吸道。"
+  },
+  {
+    id: "hbr", formula: "HBr", name: "溴化氫", mw: 80.91, accept: ["HBr"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "極易溶；冒白煙",
+        litmus: "變紅",
+        agno3: "淡黃色沉澱；溶於濃氨水",
+        ir: "2559 cm⁻¹",
+        ms: "M⁺ m/z 80/82（1:1）",
+        msFragments: "Br⁺ 79/81",
+        dipole: "0.82 D"
+      },
+    info: "刺激性、腐蝕性；溶於水成氫溴酸。用於製藥與無機合成。"
+  },
+  {
+    id: "hi", formula: "HI", name: "碘化氫", mw: 127.91, accept: ["HI"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "極易溶；冒白煙",
+        litmus: "變紅",
+        agno3: "黃色沉澱；不溶於氨水",
+        ir: "2309 cm⁻¹",
+        ms: "M⁺ m/z 128",
+        msFragments: "I⁺ 127",
+        dipole: "0.44 D"
+      },
+    info: "刺激性；溶於水形成氫碘酸。見光或受熱會分解出碘。"
+  },
+  {
+    id: "bf3", formula: "BF3", name: "三氟化硼", mw: 67.81, accept: ["BF3"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "與水劇烈反應；冒白煙",
+        litmus: "變紅",
+        irFingerprint: "1454、888、691 cm⁻¹",
+        ms: "M⁺ m/z 68",
+        msFragments: "碎片 49、30"
+      },
+    info: "強路易斯酸；用於有機合成、半導體與樹脂固化。遇水放熱並具腐蝕性。"
+  },
+  {
+    id: "sif4", formula: "SiF4", name: "四氟化矽", mw: 104.08, accept: ["SiF4"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "與水反應；產生白色膠狀沉澱，冒白煙",
+        litmus: "變紅",
+        irFingerprint: "1030、800 cm⁻¹",
+        ms: "M⁺ m/z 104",
+        msFragments: "碎片 85、66、47"
+      },
+    info: "刺激性；遇水水解成氟矽酸與二氧化矽。用於半導體製程。"
+  },
+  {
+    id: "cf4", formula: "CF4", name: "四氟化碳", mw: 88, accept: ["CF4"], kind: "無機氣體",
+    tests: {
+        irFingerprint: "1283、631 cm⁻¹",
+        ms: "M⁺ m/z 88",
+        msFragments: "碎片 69、50"
+      },
+    info: "高度穩定、溫室效應強；用於半導體蝕刻與冷媒研究。"
+  },
+  {
+    id: "sf6", formula: "SF6", name: "六氟化硫", mw: 146.06, accept: ["SF6"], kind: "無機氣體",
+    tests: {
+        irFingerprint: "948、615 cm⁻¹",
+        ms: "M⁺ m/z 146",
+        msFragments: "碎片 127、108、89、70"
+      },
+    info: "極穩定的溫室氣體；用於高壓電氣設備的絕緣與滅弧。"
+  },
+  {
+    id: "cos", formula: "COS", name: "硫化羰", mw: 60.07, accept: ["COS","OCS"], kind: "無機氣體",
+    tests: {
+        baCl2: "白色沉澱",
+        odor: "臭蛋味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2062 cm⁻¹",
+        irFingerprint: "859 cm⁻¹",
+        ms: "M⁺ m/z 60",
+        msFragments: "碎片 32、28、16",
+        dipole: "0.71 D"
+      },
+    info: "有臭味、可燃；常以微量出現在大氣與工業製程中，用於半導體。"
+  },
+  {
+    id: "cocl2", formula: "COCl2", name: "光氣", mw: 98.92, accept: ["COCl2"], kind: "無機氣體",
+    tests: {
+        odor: "乾草／霉味",
+        water: "與水反應；冒白煙並產生氣泡",
+        litmus: "變紅",
+        agno3: "白色沉澱；溶於稀氨水",
+        ir: "1827 cm⁻¹",
+        irFingerprint: "849、580 cm⁻¹",
+        ms: "M⁺ m/z 98/100/102",
+        msFragments: "碎片 63、35",
+        dipole: "1.17 D"
+      },
+    info: "極毒氣體，會嚴重損傷肺部；曾用作化學武器。化工上為重要中間體。"
+  },
+  {
+    id: "kr", formula: "Kr", name: "氪氣", mw: 83.8, accept: ["Kr"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 84；同位素 86、82、83、80",
+        discharge: "灰藍／白色"
+      },
+    info: "惰性稀有氣體；用於照明、雷射與閃光燈。"
+  },
+  {
+    id: "xe", formula: "Xe", name: "氙氣", mw: 131.29, accept: ["Xe"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 131；同位素高峰 129、132、134、136",
+        discharge: "藍紫色"
+      },
+    info: "惰性稀有氣體；用於照明、麻醉、離子推進器與探測器。"
+  },
+  {
+    id: "ch3cl", formula: "CH3Cl", name: "氯甲烷", mw: 50.49, accept: ["CH3Cl","ClCH3"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3039、2960 cm⁻¹",
+        irFingerprint: "732 cm⁻¹",
+        ms: "M⁺ m/z 50/52（3:1）",
+        msFragments: "Cl⁺ 35/37；CH₃⁺ 15",
+        dipole: "1.87 D"
+      },
+    info: "易燃、有毒；曾用作冷媒與燻蒸劑，現受管制。也是製備有機矽的原料。"
+  },
+  {
+    id: "ch3br", formula: "CH3Br", name: "溴甲烷", mw: 94.94, accept: ["CH3Br","BrCH3"], kind: "有機氣體",
+    tests: {
+        odor: "甜味／氯仿味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3060、2930 cm⁻¹",
+        irFingerprint: "611 cm⁻¹",
+        ms: "M⁺ m/z 94/96（1:1）",
+        msFragments: "Br⁺ 79/81；CH₃⁺ 15",
+        dipole: "1.81 D"
+      },
+    info: "有毒且會破壞臭氧層；曾用作土壤燻蒸劑，現受嚴格管制。"
+  },
+  {
+    id: "clo2", formula: "ClO2", name: "二氧化氯", mw: 67.45, accept: ["ClO2"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "黃綠色至橙黃色",
+        odor: "刺鼻",
+        water: "可溶；溶液呈黃綠色",
+        litmus: "先紅後漂白",
+        combustion: "不燃；強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        irFingerprint: "1110、945、447 cm⁻¹",
+        ms: "M⁺ m/z 67/69（3:1）",
+        msFragments: "Cl⁺ 35/37",
+        uvvis: "可見光與 UV 有強吸收（呈黃綠色）",
+        para: "順磁性（一個未成對電子）",
+        dipole: "1.78 D"
+      },
+    info: "強氧化劑，用於消毒、漂白與造紙；不穩定，受熱或見光可能爆炸。"
+  },
+  {
+    id: "ch3f", formula: "CH3F", name: "氟甲烷", mw: 34.03, accept: ["CH3F","FCH3"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2968、2840 cm⁻¹",
+        irFingerprint: "1180、1040 cm⁻¹",
+        ms: "M⁺ m/z 34",
+        msFragments: "碎片 33、15",
+        dipole: "1.85 D"
+      },
+    info: "最簡單的含氟有機物；常溫下為氣體，易燃。是強效溫室氣體，工業上用作冷媒與合成原料。"
+  },
+  {
+    id: "rn", formula: "Rn", name: "氡氣", mw: 222.02, accept: ["Rn"], kind: "元素氣體",
+    tests: {
+        ms: "M⁺ m/z 222；同位素 220、219",
+        radioactivity: "α 放射性（氡-222，半衰期約 3.8 天）"
+      },
+    info: "放射性稀有氣體，主要同位素為氡-222；由鐳衰變產生。室內積累會增加肺癌風險。"
+  },
+  {
+    id: "b2h6", formula: "B2H6", name: "乙硼烷", mw: 27.67, accept: ["B2H6"], kind: "無機氣體",
+    tests: {
+        odor: "特殊甜味／刺鼻",
+        water: "與水反應；產生氣泡",
+        litmus: "變紅（弱酸性）",
+        combustion: "極易燃；可自燃",
+        flame: "綠色（硼的特徵）",
+        ir: "2525、1600 cm⁻¹",
+        irFingerprint: "1170 cm⁻¹",
+        ms: "M⁺ m/z 26",
+        msFragments: "碎片 23、11"
+      },
+    info: "無色、極易燃的氣體，遇水水解。高毒，用於有機合成與半導體摻雜。"
+  },
+  {
+    id: "nf3", formula: "NF3", name: "三氟化氮", mw: 71, accept: ["NF3"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        combustion: "不燃；高溫下分解，具強氧化性",
+        irFingerprint: "1032、647 cm⁻¹",
+        ms: "M⁺ m/z 71",
+        msFragments: "碎片 52、33、14",
+        dipole: "0.234 D"
+      },
+    info: "無色、幾乎無味的強溫室氣體；高溫下分解並具強氧化性，與還原劑不相容；用於半導體與 LCD 清洗。高濃度有窒息風險。"
+  },
+  {
+    id: "ash3", formula: "AsH3", name: "砷化氫", mw: 77.95, accept: ["AsH3"], kind: "無機氣體",
+    tests: {
+        odor: "蒜臭／魚腥味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色；冒白色煙霧",
+        kmno4: "紫紅色褪去",
+        agno3: "黑色沉澱；不溶於氨水",
+        bromine: "橙紅色褪去",
+        marsh: "通過加熱管後，管壁出現黑褐色砷鏡（As）",
+        ir: "2126 cm⁻¹",
+        irFingerprint: "906 cm⁻¹",
+        ms: "M⁺ m/z 78",
+        msFragments: "碎片 77、75",
+        dipole: "0.20 D"
+      },
+    info: "劇毒、可燃；常溫下為無色氣體。半導體製程中用於砷摻雜。"
+  },
+  {
+    id: "h2se", formula: "H2Se", name: "硒化氫", mw: 80.98, accept: ["H2Se"], kind: "無機氣體",
+    tests: {
+        odor: "腐敗蛋味／蒜味",
+        water: "可溶",
+        litmus: "變紅（弱酸性）",
+        combustion: "可燃",
+        flame: "淡藍色",
+      kmno4: "紫紅色褪去",
+      agno3: "黑色沉澱；不溶於氨水",
+      bromine: "橙紅色褪去",
+      marsh: "通過加熱管後，管壁出現紅棕色硒鏡（Se）",
+      leadAcetate: "試紙變黑",
+      ir: "2358 cm⁻¹",
+      irFingerprint: "1034 cm⁻¹",
+      ms: "M⁺ m/z 80/82（Se 同位素；82 為主）",
+      dipole: "0.67 D"
+      },
+    info: "劇毒、具惡臭；比硫化氫更強的還原劑。用於硒化合物合成與半導體研究。"
+  },
+  {
+    id: "h2te", formula: "H2Te", name: "碲化氫", mw: 129.62, accept: ["H2Te"], kind: "無機氣體",
+    tests: {
+        odor: "腐敗蒜味",
+        water: "可溶",
+        litmus: "變紅",
+        combustion: "可燃",
+        flame: "淡藍色",
+      kmno4: "紫紅色褪去",
+      agno3: "黑色沉澱；不溶於氨水",
+      bromine: "橙紅色褪去",
+      marsh: "通過加熱管後，管壁出現灰黑色碲鏡（Te）",
+      leadAcetate: "試紙變黑",
+      ir: "2100 cm⁻¹",
+        irFingerprint: "900 cm⁻¹",
+        ms: "M⁺ m/z 128/130/132（Te 同位素）",
+        dipole: "約 0.2 D"
+      },
+    info: "不穩定、劇毒的無色氣體；容易分解，主要用於研究。"
+  },
+  {
+    id: "ch3sh", formula: "CH3SH", name: "甲硫醇", mw: 48.11, accept: ["CH3SH","CH4S"], kind: "有機氣體",
+    tests: {
+        baCl2: "白色沉澱",
+        odor: "腐爛椰菜／臭鼬味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        kmno4: "紫紅色褪去",
+        agno3: "淡黃色沉澱；不溶於氨水",
+        bromine: "橙紅色褪去",
+        ir: "2950、2575 cm⁻¹",
+        irFingerprint: "1430、704 cm⁻¹",
+        ms: "M⁺ m/z 48",
+        msFragments: "碎片 47、15",
+        dipole: "1.52 D"
+      },
+    info: "極臭、易燃的有機氣體；天然氣加臭劑與有機合成中間體。"
+  },
+  {
+    id: "c2h5cl", formula: "C2H5Cl", name: "氯乙烷", mw: 64.51, accept: ["C2H5Cl","CH3CH2Cl"], kind: "有機氣體",
+    tests: {
+        odor: "醚味／微甜",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "2980 cm⁻¹",
+        irFingerprint: "1450、1280、720、680 cm⁻¹",
+        ms: "M⁺ m/z 64/66（3:1）",
+        msFragments: "碎片 63/65、29",
+        dipole: "2.05 D"
+      },
+    info: "易燃、有毒；曾用作局部麻醉與冷媒，現多用於化工合成。"
+  },
+  {
+    id: "c2n2", formula: "C2N2", name: "氰氣", mw: 52.03, accept: ["C2N2","NCCN"], kind: "無機氣體",
+    tests: {
+        odor: "刺激苦杏仁味",
+        water: "可溶",
+        combustion: "可燃",
+        flame: "粉紅／紫紅色",
+        ir: "2158 cm⁻¹",
+        irFingerprint: "792、499 cm⁻¹",
+        ms: "M⁺ m/z 52",
+        msFragments: "碎片 26、25"
+      },
+    info: "氰氣，無色、劇毒、可燃；用於有機合成與焊接。"
+  },
+  {
+    id: "geh4", formula: "GeH4", name: "甲鍺烷", mw: 76.66, accept: ["GeH4"], kind: "無機氣體",
+    tests: {
+        odor: "微弱惡臭",
+        combustion: "自燃；在空氣中燃燒",
+        flame: "淡藍色",
+        marsh: "通過加熱管後，管壁出現灰黑色鍺鏡（Ge）",
+        ir: "2115 cm⁻¹",
+        irFingerprint: "930 cm⁻¹",
+        ms: "M⁺ m/z 74/76/78（Ge 同位素）"
+      },
+    info: "甲鍺烷；自燃、劇毒，用於半導體鍺摻雜。"
+  },
+  {
+    id: "si2h6", formula: "Si2H6", name: "乙矽烷", mw: 62.22, accept: ["Si2H6"], kind: "無機氣體",
+    tests: {
+        odor: "刺激性",
+        combustion: "自燃",
+        flame: "淡藍色",
+        marsh: "通過加熱管後，管壁出現褐黑色矽鏡（Si）",
+        ir: "2150 cm⁻¹",
+        irFingerprint: "860 cm⁻¹",
+        ms: "M⁺ m/z 62",
+        msFragments: "碎片 61、59、31"
+      },
+    info: "乙矽烷；自燃，用於半導體矽薄膜沉積。"
+  },
+  {
+    id: "cof2", formula: "COF2", name: "碳醯氟", mw: 66.01, accept: ["COF2"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "與水反應；冒白煙並產生氣泡",
+        litmus: "變紅",
+        limewater: "白色沉澱",
+        ir: "1925 cm⁻¹",
+        irFingerprint: "1242、626 cm⁻¹",
+        ms: "M⁺ m/z 66",
+        msFragments: "碎片 47、19",
+        dipole: "0.95 D"
+      },
+    info: "碳醯氟；劇毒、腐蝕性，遇水生成 HF 與 CO₂。用於有機合成。"
+  },
+  {
+    id: "so2f2", formula: "SO2F2", name: "硫醯氟", mw: 102.06, accept: ["SO2F2"], kind: "無機氣體",
+    tests: {
+        water: "難溶",
+        irFingerprint: "1410、1260、880、544 cm⁻¹",
+        ms: "M⁺ m/z 102",
+        msFragments: "碎片 83、64、48",
+        dipole: "1.81 D"
+      },
+    info: "硫醯氟；無色、無味的溫室氣體，用作薰蒸劑。"
+  },
+  {
+    id: "nocl", formula: "NOCl", name: "亞硝醯氯", mw: 65.46, accept: ["NOCl"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "黃色",
+        odor: "刺鼻",
+        water: "與水反應；冒白煙",
+        litmus: "變紅",
+        combustion: "不燃；強氧化性",
+        ki: "試紙變藍（強氧化性）",
+        agno3: "白色沉澱；溶於稀氨水",
+        ir: "1800 cm⁻¹",
+        irFingerprint: "595、332 cm⁻¹",
+        ms: "M⁺ m/z 65/67（3:1）",
+        msFragments: "碎片 30、35/37",
+        uvvis: "可見光吸收（黃色）",
+        dipole: "1.90 D"
+      },
+    info: "亞硝醯氯；黃色、劇毒、腐蝕性氣體，用於有機合成。"
+  },
+  {
+    id: "pf3", formula: "PF3", name: "三氟化磷", mw: 87.95, accept: ["PF3"], kind: "無機氣體",
+    tests: {
+        odor: "刺激性",
+        water: "與水反應；冒白煙",
+        litmus: "變紅",
+        irFingerprint: "860、694 cm⁻¹",
+        ms: "M⁺ m/z 88",
+        msFragments: "碎片 69、50、31",
+        dipole: "1.03 D"
+      },
+    info: "三氟化磷；無色、劇毒的氣體，較重要的配位化學試劑。"
+  },
+  {
+    id: "pf5", formula: "PF5", name: "五氟化磷", mw: 125.97, accept: ["PF5"], kind: "無機氣體",
+    tests: {
+        odor: "刺激性",
+        water: "與水劇烈反應；冒大量白煙",
+        litmus: "變紅",
+        irFingerprint: "945、575 cm⁻¹",
+        ms: "M⁺ m/z 126",
+        msFragments: "碎片 107、88、69"
+      },
+    info: "五氟化磷；強路易斯酸，遇水劇烈反應，用於催化與半導體。"
+  },
+  {
+    id: "sef6", formula: "SeF6", name: "六氟化硒", mw: 192.95, accept: ["SeF6"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        water: "難溶",
+        irFingerprint: "770、615 cm⁻¹",
+        ms: "M⁺ m/z 192/194/196（Se 同位素）",
+        msFragments: "碎片 173、154"
+      },
+    info: "六氟化硒；無色無味的劇毒氣體，具有氧化性，與還原劑不相容；用於電子絕緣。"
+  },
+  {
+    id: "clf3", formula: "ClF3", name: "三氟化氯", mw: 92.45, accept: ["ClF3"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        odor: "刺激性",
+        water: "與水劇烈反應；冒白煙並產生氣泡",
+        litmus: "先紅後漂白",
+        combustion: "不燃；極強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        agno3: "白色沉澱；溶於稀氨水",
+        irFingerprint: "752、540 cm⁻¹",
+        ms: "M⁺ m/z 92/94（3:1）",
+        msFragments: "碎片 57、35/37",
+        dipole: "約 0.6 D"
+      },
+    info: "三氟化氯；極強氧化劑與氟化劑，劇毒、腐蝕性，遇水猛烈反應。"
+  },
+  {
+    id: "f2o", formula: "F2O", name: "二氟化氧", mw: 54, accept: ["F2O","OF2"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        odor: "刺激性",
+        water: "微溶",
+        combustion: "不燃；強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        irFingerprint: "928、461 cm⁻¹",
+        ms: "M⁺ m/z 54",
+        msFragments: "碎片 38、19",
+        dipole: "0.30 D"
+      },
+    info: "二氟化氧；無色、強氧化性、劇毒氣體。用於特殊氟化反應。"
+  },
+  {
+    id: "so2", formula: "SO2", name: "二氧化硫", mw: 64.06, accept: ["SO2"], kind: "無機氣體",
+    tests: {
+        baCl2: "白色沉澱",
+        odor: "刺激性嗆鼻",
+        water: "可溶（1:40）",
+        litmus: "變紅",
+        limewater: "白色沉澱；過量時溶解",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        irFingerprint: "1362、1151、518 cm⁻¹",
+        ms: "M⁺ m/z 64",
+        msFragments: "碎片 48、32、16",
+        uvvis: "290–320 nm 有吸收",
+        dipole: "1.63 D"
+      },
+    info: "刺激性、窒息性氣體；主要空氣污染物，溶於水形成亞硫酸。用於硫酸製造、漂白與防腐。"
+  },
+  {
+    id: "bcl3", formula: "BCl3", name: "三氯化硼", mw: 117.17, accept: ["BCl3"], kind: "無機氣體",
+    tests: {
+        appearance: "無色氣體；遇濕空氣發白煙",
+        odor: "刺鼻",
+        water: "與水反應；冒白煙",
+        litmus: "變紅",
+        agno3: "白色沉澱；溶於稀氨水",
+        irFingerprint: "958、660 cm⁻¹",
+        ms: "M⁺ m/z 116/118/120（B/Cl 同位素）",
+        msFragments: "碎片 81、46、35/37"
+      },
+    info: "強路易斯酸，遇水猛烈水解產生 HCl；用於有機合成與半導體製程。"
+  },
+  {
+    id: "n2f4", formula: "N2F4", name: "四氟化二氮", mw: 104.01, accept: ["N2F4"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        odor: "刺激性",
+        water: "難溶",
+        combustion: "不燃；強氧化性",
+        irFingerprint: "902、733、629 cm⁻¹",
+        ms: "M⁺ m/z 104",
+        msFragments: "碎片 66、52、33、14"
+      },
+    info: "四氟化二氮；無色、強氧化性氣體，用於有機氟化與合成。"
+  },
+  {
+    id: "cl2o", formula: "Cl2O", name: "一氧化二氯", mw: 86.9, accept: ["Cl2O","OCl2"], kind: "無機氣體",
+    tests: {
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        appearance: "黃褐色",
+        odor: "刺激性",
+        water: "可溶；溶液呈淡黃色，有漂白味",
+        litmus: "先紅後漂白",
+        combustion: "不燃；強氧化性，可助燃",
+        ki: "試紙變藍（強氧化性）",
+        irFingerprint: "630、500 cm⁻¹",
+        ms: "M⁺ m/z 86/88/90（Cl 同位素）",
+        msFragments: "碎片 51、35/37",
+        dipole: "1.57 D"
+      },
+    info: "一氧化二氯；黃褐色、強氧化性氣體，易爆；用於漂白與化學合成。"
+  },
+  {
+    id: "gef4", formula: "GeF4", name: "四氟化鍺", mw: 148.63, accept: ["GeF4"], kind: "無機氣體",
+    tests: {
+        odor: "刺激性",
+        water: "與水反應；產生白色沉澱，冒白煙",
+        litmus: "變紅",
+        irFingerprint: "820、680 cm⁻¹",
+        ms: "M⁺ m/z 146/148/150（Ge 同位素）",
+        msFragments: "碎片 127、108、89"
+      },
+    info: "四氟化鍺；無色、遇水水解的刺激性氣體，用於半導體。"
+  },
+  {
+    id: "ch5n", formula: "CH5N", name: "甲胺", mw: 31.06, accept: ["CH5N","CH3NH2"], kind: "有機氣體",
+    tests: {
+        whiteFume: "白煙",
+        nessler: "黃色沉澱",
+        odor: "魚腥味／氨味",
+        water: "極易溶",
+        litmus: "變藍",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3360、2820、1600 cm⁻¹",
+        irFingerprint: "1040 cm⁻¹",
+        ms: "M⁺ m/z 31",
+        msFragments: "碎片 30、29、15",
+        dipole: "1.31 D"
+      },
+    info: "無色、魚腥味、易燃的鹼性氣體；用於製藥、農藥與有機合成。"
+  },
+  {
+    id: "c2h7n", formula: "C2H7N", name: "二甲胺", mw: 45.08, accept: ["C2H7N","(CH3)2NH","CH3NHCH3"], kind: "有機氣體",
+    tests: {
+        whiteFume: "白煙",
+        nessler: "白色沉澱",
+        odor: "魚腥味／氨味",
+        water: "極易溶",
+        litmus: "變藍",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3300、2820 cm⁻¹",
+        irFingerprint: "1460、1020 cm⁻¹",
+        ms: "M⁺ m/z 45",
+        msFragments: "碎片 44、43、30",
+        dipole: "1.03 D"
+      },
+    info: "無色、魚腥味、易燃的鹼性氣體；用於製藥與有機合成。"
+  },
+  {
+    id: "c3h9n", formula: "C3H9N", name: "三甲胺", mw: 59.11, accept: ["C3H9N","(CH3)3N","N(CH3)3"], kind: "有機氣體",
+    tests: {
+        whiteFume: "白煙",
+        nessler: "白色沉澱",
+        odor: "強烈魚腥味",
+        water: "極易溶",
+        litmus: "變藍",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "2960、2820 cm⁻¹",
+        irFingerprint: "1460、1020 cm⁻¹",
+        ms: "M⁺ m/z 59",
+        msFragments: "碎片 58、44、30",
+        dipole: "0.612 D"
+      },
+    info: "無色、魚腥味、易燃的鹼性氣體；用於有機合成與殺菌。"
+  },
+  {
+    id: "c2h6o", formula: "C2H6O", name: "二甲醚", mw: 46.07, accept: ["C2H6O","CH3OCH3"], kind: "有機氣體",
+    tests: {
+        odor: "醚味",
+        water: "可溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2950、2820 cm⁻¹",
+        irFingerprint: "1460、1150、925 cm⁻¹",
+        ms: "M⁺ m/z 46",
+        msFragments: "碎片 45、29、15",
+        dipole: "1.30 D"
+      },
+    info: "無色、醚味、易燃氣體；用於溶劑、冷媒與燃料。"
+  },
+  {
+    id: "c2h4o", formula: "C2H4O", name: "環氧乙烷", mw: 44.05, accept: ["C2H4O","(CH2)2O"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        water: "可溶",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3050 cm⁻¹",
+        irFingerprint: "1260、880、840 cm⁻¹",
+        ms: "M⁺ m/z 44",
+        msFragments: "碎片 43、29、15",
+        dipole: "1.89 D"
+      },
+    info: "無色醚味氣體；致癌、易燃，用於醫療器械滅菌與化工。"
+  },
+  {
+    id: "c3h6", formula: "C3H6", name: "丙烯", mw: 42.08, accept: ["C3H6"], kind: "有機氣體",
+    tests: {
+        odor: "微弱甜味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "明亮黃色，有黑煙",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        ir: "3010、1640 cm⁻¹",
+        irFingerprint: "1378、990、912 cm⁻¹",
+        ms: "M⁺ m/z 42",
+        msFragments: "碎片 41、39、27",
+        dipole: "0.366 D"
+      },
+    info: "無色、易燃氣體；聚丙烯原料。"
+  },
+  {
+    id: "c3h4", formula: "C3H4", name: "丙炔", mw: 40.06, accept: ["C3H4","CH3CCH"], kind: "有機氣體",
+    tests: {
+        cucl: "紅色沉澱",
+        odor: "微弱甜味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "明亮黃色，有黑煙",
+        kmno4: "紫紅色褪去",
+        agno3: "加入氨性硝酸銀後，出現白色／淡黃色沉澱",
+        bromine: "橙紅色褪去",
+        ir: "3320、2120 cm⁻¹",
+        irFingerprint: "1450、630 cm⁻¹",
+        ms: "M⁺ m/z 40",
+        msFragments: "碎片 39、38、15",
+        dipole: "0.75 D"
+      },
+    info: "無色、易燃氣體；有機合成原料。"
+  },
+  {
+    id: "c4h6", formula: "C4H6", name: "1,3-丁二烯", mw: 54.09, accept: ["C4H6"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／芳香味",
+        water: "難溶",
+        combustion: "可燃",
+        flame: "明亮黃色，有黑煙",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        ir: "3090、3010、1640、1595 cm⁻¹",
+        irFingerprint: "990、910 cm⁻¹",
+        ms: "M⁺ m/z 54",
+        msFragments: "碎片 53、39、27"
+      },
+    info: "無色、易燃氣體；合成橡膠與塑膠原料。"
+  },
+  {
+    id: "c4h8", formula: "C4H8", name: "1-丁烯", mw: 56.11, accept: ["C4H8"], kind: "有機氣體",
+    tests: {
+        odor: "微弱甜味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "明亮黃色，有黑煙",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        ir: "3080、2980、1640 cm⁻¹",
+        irFingerprint: "990、910 cm⁻¹",
+        ms: "M⁺ m/z 56",
+        msFragments: "碎片 55、41、29",
+        dipole: "約 0.34 D"
+      },
+    info: "無色、易燃氣體；聚烯烴原料。"
+  },
+  {
+    id: "c4h10", formula: "C4H10", name: "丁烷", mw: 58.12, accept: ["C4H10","CH3CH2CH2CH3"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2960、2930 cm⁻¹",
+        irFingerprint: "1460、1380、1050 cm⁻¹",
+        ms: "M⁺ m/z 58",
+        msFragments: "碎片 43、29、15",
+        dipole: "約 0.05 D"
+      },
+    info: "無色、易燃氣體；打火機與液化石油氣成分。"
+  },
+  {
+    id: "c2h3cl", formula: "C2H3Cl", name: "氯乙烯", mw: 62.5, accept: ["C2H3Cl"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡黃色",
+        ir: "3090、2980、1610 cm⁻¹",
+        irFingerprint: "940、720 cm⁻¹",
+        ms: "M⁺ m/z 62/64（3:1）",
+        msFragments: "碎片 61/63、35/37",
+        dipole: "1.45 D"
+      },
+    info: "氯乙烯；致癌、易燃，是 PVC 的單體。"
+  },
+  {
+    id: "c2h3f", formula: "C2H3F", name: "氟乙烯", mw: 46.04, accept: ["C2H3F"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "3100、3000、1640 cm⁻¹",
+        irFingerprint: "940、900 cm⁻¹",
+        ms: "M⁺ m/z 46",
+        msFragments: "碎片 45、19",
+        dipole: "1.42 D"
+      },
+    info: "無色、易燃氣體；氟聚合物原料。"
+  },
+  {
+    id: "c2h2f2", formula: "C2H2F2", name: "1,1-二氟乙烯", mw: 64.03, accept: ["C2H2F2","CH2CF2"], kind: "有機氣體",
+    tests: {
+        odor: "醚味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "3150、1750 cm⁻¹",
+        irFingerprint: "1300、950、840 cm⁻¹",
+        ms: "M⁺ m/z 64",
+        msFragments: "碎片 63、45、33",
+        dipole: "1.34 D"
+      },
+    info: "1,1-二氟乙烯；易燃氣體，聚偏二氟乙烯（PVDF）單體。"
+  },
+  {
+    id: "c2f4", formula: "C2F4", name: "四氟乙烯", mw: 100.02, accept: ["C2F4","CF2CF2"], kind: "有機氣體",
+    tests: {
+        water: "難溶",
+        combustion: "可燃；可能發生爆炸性自聚",
+        flame: "淡藍色",
+        irFingerprint: "1337、1186、1018 cm⁻¹",
+        ms: "M⁺ m/z 100",
+        msFragments: "碎片 81、50、31"
+      },
+    info: "四氟乙烯；無色、易燃氣體，PTFE（鐵氟龍）單體，可能自聚。"
+  },
+  {
+    id: "c3f6", formula: "C3F6", name: "六氟丙烯", mw: 150.02, accept: ["C3F6"], kind: "有機氣體",
+    tests: {
+        water: "難溶",
+        ir: "1790 cm⁻¹",
+        irFingerprint: "1350、1250、1180 cm⁻¹",
+        ms: "M⁺ m/z 150",
+        msFragments: "碎片 131、100、81",
+        dipole: "約 0.4 D"
+      },
+    info: "六氟丙烯；無色氣體，用於氟橡膠與氟塑料。"
+  },
+  {
+    id: "asf5", formula: "AsF5", name: "五氟化砷", mw: 169.91, accept: ["AsF5"], kind: "無機氣體",
+    tests: {
+        appearance: "無色氣體；遇濕空氣發白煙",
+        odor: "刺激性",
+        water: "與水劇烈反應；冒大量白煙",
+        litmus: "變紅",
+        marsh: "與還原劑劇烈反應（可能爆炸），無法形成鏡",
+        irFingerprint: "811、786 cm⁻¹",
+        ms: "M⁺ m/z 170",
+        msFragments: "碎片 151、132、113、94、75"
+      },
+    info: "五氟化砷；無色、強路易斯酸性與氟化性氣體，遇水劇烈水解，與還原劑接觸可能劇烈反應甚至爆炸；用於有機合成與半導體。"
+  },
+  {
+    id: "ch5as", formula: "CH5As", name: "甲基砷化氫", mw: 91.97, accept: ["CH5As","CH3AsH2"], kind: "有機氣體",
+    tests: {
+        odor: "蒜臭／魚腥味",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡藍色",
+        kmno4: "紫紅色褪去",
+        agno3: "黑色沉澱；不溶於氨水",
+        bromine: "橙紅色褪去",
+        marsh: "通過加熱管後，管壁出現黑褐色砷鏡（As）",
+        ir: "2970、2920、2120 cm⁻¹",
+        irFingerprint: "1400、900 cm⁻¹",
+        ms: "M⁺ m/z 92",
+        msFragments: "碎片 91、77、75、15",
+        dipole: "0.84 D"
+      },
+    info: "甲基砷化氫（甲基胂）；無色、劇毒、易燃且具蒜臭的氣體；馬氏試砷法呈現砷鏡。"
+  },
+  {
+    id: "sbh3", formula: "SbH3", name: "銻化氫", mw: 124.78, accept: ["SbH3"], kind: "無機氣體",
+    tests: {
+        odor: "腐敗蛋味／刺激",
+        water: "微溶",
+        combustion: "可燃",
+        flame: "淡紫色",
+        kmno4: "紫紅色褪去",
+        agno3: "黑色沉澱；不溶於氨水",
+        bromine: "橙紅色褪去",
+        marsh: "通過加熱管後，管壁出現烏黑色銻鏡（Sb）",
+        ir: "1894 cm⁻¹",
+        irFingerprint: "831 cm⁻¹",
+        ms: "M⁺ m/z 124/126（Sb 同位素）",
+        msFragments: "Sb⁺ 121/123",
+        dipole: "0.12 D"
+      },
+    info: "銻化氫（stibine）；無色、劇毒、易燃且不穩定；受熱分解，馬氏試砷法可生成烏黑色銻鏡。"
+  },
+  {
+    id: "snh4", formula: "SnH4", name: "錫化氫", mw: 122.74, accept: ["SnH4"], kind: "無機氣體",
+    tests: {
+        odor: "不適惡臭",
+        combustion: "自燃；在空氣中自行燃燒",
+        flame: "淡灰藍色",
+        marsh: "通過加熱管後，管壁出現銀灰色錫鏡（Sn）",
+        ir: "1910 cm⁻¹",
+        irFingerprint: "675 cm⁻¹",
+        ms: "M⁺ m/z 120/122/124（Sn 同位素）",
+        msFragments: "Sn⁺ 116/118/120"
+      },
+    info: "錫化氫（stannane）；無色、劇毒、可自燃且極不穩定；受熱分解，管壁生成銀灰色錫鏡。"
+  },
+  {
+    id: "bih3", formula: "BiH3", name: "鉍化氫", mw: 212.00, accept: ["BiH3"], kind: "無機氣體",
+    tests: {
+        odor: "魚腥味",
+        combustion: "可燃",
+        flame: "淡藍色",
+        agno3: "黑色沉澱；不溶於氨水",
+        marsh: "通過加熱管後，管壁出現銀灰色鉍鏡（Bi）",
+        ir: "1733 cm⁻¹",
+        irFingerprint: "727、751 cm⁻¹",
+        ms: "M⁺ m/z 212",
+        msFragments: "碎片 209",
+        dipole: "約 0.1 D"
+      },
+    info: "鉍化氫（bismuthine）；無色、魚腥味、可燃且極不穩定；受熱分解，管壁生成銀灰色鉍鏡。"
+  },
+  {
+    id: "ccl3f", formula: "CCl3F", name: "三氯氟甲烷", mw: 137.37, accept: ["CCl3F","CFCl3"], kind: "有機氣體",
+    tests: {
+        odor: "醚味",
+        ir: "1080、840 cm⁻¹",
+        irFingerprint: "720、480 cm⁻¹",
+        ms: "M⁺ m/z 136/138/140（Cl 同位素）",
+        msFragments: "碎片 101/103/105、66",
+        dipole: "0.45 D",
+      },
+    info: "CFC-11；曾用作冷媒與發泡劑，會破壞臭氧層，已被淘汰。"
+  },
+  {
+    id: "ccl2f2", formula: "CCl2F2", name: "二氯二氟甲烷", mw: 120.91, accept: ["CCl2F2","CF2Cl2"], kind: "有機氣體",
+    tests: {
+        ir: "1150、1100、880 cm⁻¹",
+        irFingerprint: "660、500 cm⁻¹",
+        ms: "M⁺ m/z 120/122/124（Cl 同位素）",
+        msFragments: "碎片 101/103、85/87、66",
+        dipole: "0.51 D",
+      },
+    info: "CFC-12；常見舊式冷媒與噴霧推進劑，會破壞臭氧層。"
+  },
+  {
+    id: "chclf2", formula: "CHClF2", name: "氯二氟甲烷", mw: 86.47, accept: ["CHClF2","CHF2Cl"], kind: "有機氣體",
+    tests: {
+        odor: "微甜味",
+        ir: "3000、1310、1100 cm⁻¹",
+        irFingerprint: "760、480 cm⁻¹",
+        ms: "M⁺ m/z 86/88（Cl 同位素）",
+        msFragments: "碎片 67/69、51、31",
+        dipole: "1.41 D",
+      },
+    info: "HCFC-22；常見冷氣冷媒，臭氧層破壞力低於 CFC，但仍受管制。"
+  },
+  {
+    id: "chf3", formula: "CHF3", name: "三氟甲烷", mw: 70.01, accept: ["CHF3"], kind: "有機氣體",
+    tests: {
+        ir: "3030、1150 cm⁻¹",
+        irFingerprint: "700、510 cm⁻¹",
+        ms: "M⁺ m/z 70",
+        msFragments: "碎片 51、31",
+        dipole: "1.65 D",
+      },
+    info: "HFC-23；冷媒與半導體製程副產物，是很強的溫室氣體。"
+  },
+  {
+    id: "ch2f2", formula: "CH2F2", name: "二氟甲烷", mw: 52.02, accept: ["CH2F2"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "3015、1110 cm⁻¹",
+        irFingerprint: "1090、530 cm⁻¹",
+        ms: "M⁺ m/z 52",
+        msFragments: "碎片 33、32",
+        dipole: "1.97 D",
+      },
+    info: "HFC-32；常見冷媒組分，可燃，溫暖化潛勢較低。"
+  },
+  {
+    id: "c2h3f3", formula: "C2H3F3", name: "1,1,1-三氟乙烷", mw: 84.04, accept: ["C2H3F3","CH3CF3"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2990、1300、970 cm⁻¹",
+        irFingerprint: "960、545 cm⁻¹",
+        ms: "M⁺ m/z 84",
+        msFragments: "碎片 69、64、33",
+        dipole: "約 1.1 D",
+      },
+    info: "HFC-143a；常見冷媒混合物組分，易燃，溫暖化潛勢高。"
+  },
+  {
+    id: "c2h2f4", formula: "C2H2F4", name: "1,1,1,2-四氟乙烷", mw: 102.03, accept: ["C2H2F4","CH2FCF3","CF3CH2F"], kind: "有機氣體",
+    tests: {
+        odor: "微甜／醚味",
+        ir: "2980、1280、1120、1020 cm⁻¹",
+        irFingerprint: "980、840、660 cm⁻¹",
+        ms: "M⁺ m/z 102",
+        msFragments: "碎片 83、69、51、33",
+        dipole: "2.06 D",
+      },
+    info: "HFC-134a；汽車與雪櫃常用冷媒，溫暖化潛勢高。"
+  },
+  {
+    id: "c2hf5", formula: "C2HF5", name: "五氟乙烷", mw: 120.02, accept: ["C2HF5","CHF2CF3"], kind: "有機氣體",
+    tests: {
+        ir: "2980、1350、1150 cm⁻¹",
+        irFingerprint: "800、680 cm⁻¹",
+        ms: "M⁺ m/z 120",
+        msFragments: "碎片 101、69、51",
+        dipole: "1.56 D",
+      },
+    info: "HFC-125；滅火劑與冷媒混合物組分，溫暖化潛勢高。"
+  },
+  {
+    id: "c2h4f2", formula: "C2H4F2", name: "1,1-二氟乙烷", mw: 66.05, accept: ["C2H4F2","CH3CHF2"], kind: "有機氣體",
+    tests: {
+        combustion: "可燃",
+        flame: "淡藍色",
+        ir: "2980、1430、1180 cm⁻¹",
+        irFingerprint: "1030、560 cm⁻¹",
+        ms: "M⁺ m/z 66",
+        msFragments: "碎片 51、33、31",
+        dipole: "約 2.1 D",
+      },
+    info: "HFC-152a；噴霧推進劑與冷媒，易燃，溫暖化潛勢較低。"
+  },
+  {
+    id: "c3hf7", formula: "C3HF7", name: "1,1,1,2,3,3,3-七氟丙烷", mw: 170.03, accept: ["C3HF7","CF3CHFCF3"], kind: "有機氣體",
+    tests: {
+        ir: "3000、1250、1120 cm⁻¹",
+        irFingerprint: "880、750、530 cm⁻¹",
+        ms: "M⁺ m/z 170",
+        msFragments: "碎片 151、131、100、69、51",
+        dipole: "約 0.6 D",
+      },
+    info: "HFC-227ea（FM-200）；潔淨氣體滅火劑，也用於冷媒。"
+  },
+  {
+    id: "cbrf3", formula: "CBrF3", name: "一溴三氟甲烷", mw: 148.91, accept: ["CBrF3"], kind: "有機氣體",
+    tests: {
+        ir: "1100、760 cm⁻¹",
+        irFingerprint: "650、550 cm⁻¹",
+        ms: "M⁺ m/z 148/150（Br 同位素）",
+        msFragments: "碎片 69、47、31",
+        dipole: "0.65 D",
+      },
+    info: "Halon 1301；滅火劑，會破壞臭氧層，已受管制。"
+  },
+  {
+    id: "cbrclf2", formula: "CBrClF2", name: "一溴一氯二氟甲烷", mw: 165.36, accept: ["CBrClF2"], kind: "有機氣體",
+    tests: {
+        ir: "1100、860 cm⁻¹",
+        irFingerprint: "700、520 cm⁻¹",
+        ms: "M⁺ m/z 164/166/168（Br/Cl 同位素）",
+        msFragments: "碎片 85/87、69、51",
+        dipole: "約 0.6 D",
+      },
+    info: "Halon 1211；手提滅火器用，會破壞臭氧層，已受管制。"
+  },
+  {
+    id: "sf4", formula: "SF4", name: "四氟化硫", mw: 108.06, accept: ["SF4"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "與水劇烈反應；冒白煙",
+        litmus: "變紅",
+        limewater: "白色沉澱",
+        kmno4: "紫紅色褪去",
+        bromine: "橙紅色褪去",
+        baCl2: "白色沉澱",
+        ir: "890、730、560 cm⁻¹",
+        irFingerprint: "730、560 cm⁻¹",
+        ms: "M⁺ m/z 108",
+        msFragments: "碎片 89、70、51、32",
+        dipole: "0.63 D",
+      },
+    info: "四氟化硫；強氟化劑，遇水劇烈反應，具毒性。"
+  },
+  {
+    id: "clcn", formula: "ClCN", name: "氯化氰", mw: 61.47, accept: ["ClCN","CNCl"], kind: "無機氣體",
+    tests: {
+        odor: "刺激性",
+        water: "與水反應；冒白煙",
+        litmus: "變紅",
+        agno3: "白色沉澱；溶於稀氨水",
+        ir: "2200、780 cm⁻¹",
+        irFingerprint: "780、450 cm⁻¹",
+        ms: "M⁺ m/z 61/63（Cl 同位素）",
+        msFragments: "碎片 35/37、26",
+        dipole: "2.1 D",
+      },
+    info: "氯化氰；劇毒氣體，曾用作化學戰劑，也是化工中間體。"
+  },
+  {
+    id: "wf6", formula: "WF6", name: "六氟化鎢", mw: 297.84, accept: ["WF6"], kind: "無機氣體",
+    tests: {
+        odor: "刺鼻",
+        water: "與水劇烈反應；冒白煙並出現白色沉澱",
+        litmus: "變紅",
+        limewater: "白色沉澱",
+        ir: "710、640 cm⁻¹",
+        irFingerprint: "640、560 cm⁻¹",
+        ms: "M⁺ m/z 298（W 同位素）",
+        msFragments: "碎片 279、260、241",
+        dipole: "0 D（非極性）",
+      },
+    info: "六氟化鎢；半導體鎢沉積用氣體，遇水劇烈水解，具毒性。"
+  }
+];
+
+/* English localization data for 猜氣 / Guess Gas. Loaded after guess-gas-data.js. */
+const KIND_EN = {
+  "元素氣體": "Elemental gas",
+  "無機氣體": "Inorganic gas",
+  "有機氣體": "Organic gas"
+};
+const KIND_EN_PLURAL = {
+  "元素氣體": "Elemental gases",
+  "無機氣體": "Inorganic gases",
+  "有機氣體": "Organic gases"
+};
+const GAS_EN = {
+  h2: { name: "Hydrogen", info: "The lightest gas; used in ammonia synthesis, fuel cells and hydrogenation. Forms highly explosive mixtures with air." },
+  he: { name: "Helium", info: "Inert noble gas; used for cryogenic superconducting cooling, balloons and breathing mixtures." },
+  ch4: { name: "Methane", info: "Main component of natural gas; used as fuel. Flammable with air and a greenhouse gas." },
+  nh3: { name: "Ammonia", info: "Pungent and corrosive; used in fertilisers, refrigeration and industrial synthesis. Toxic at high concentrations and irritates the respiratory tract." },
+  ne: { name: "Neon", info: "Inert noble gas; glows orange-red in a discharge tube; used in neon signs and lasers." },
+  co: { name: "Carbon monoxide", info: "Colourless, odourless but highly toxic; binds to haemoglobin. Used in metallurgy and chemical synthesis." },
+  n2: { name: "Nitrogen", info: "Main component of air; used as an inert blanket, cryogenic coolant and filler gas." },
+  no: { name: "Nitric oxide", info: "Colourless gas that becomes red-brown NO₂ in air. An important signalling molecule; also toxic." },
+  o2: { name: "Oxygen", info: "Supports combustion; used in medicine, steelmaking, diving and oxidation reactions. High concentrations increase fire risk." },
+  h2s: { name: "Hydrogen sulphide", info: "Rotten-egg odour and highly toxic; causes olfactory fatigue at high concentrations. May form from decaying sulphur compounds and natural gas." },
+  hcl: { name: "Hydrogen chloride", info: "Pungent and corrosive; dissolves in water to form hydrochloric acid. Used in chemical synthesis, metal cleaning and PVC production." },
+  ar: { name: "Argon", info: "Inert noble gas; used as a welding shield, in lighting and as an insulating gas." },
+  co2: { name: "Carbon dioxide", info: "Greenhouse gas; used in carbonating drinks, dry ice and fire extinguishers. High concentrations cause suffocation." },
+  n2o: { name: "Nitrous oxide", info: "Laughing gas; used as an anaesthetic and propellant; also supports combustion. Abuse risks hypoxia and nerve damage." },
+  no2: { name: "Nitrogen dioxide", info: "Red-brown irritant gas; a major air pollutant; forms nitric acid in water. In equilibrium with N₂O₄." },
+  o3: { name: "Ozone", info: "Strong oxidant; stratospheric ozone blocks ultraviolet light, while ground-level ozone is a pollutant and irritates the airways." },
+  hf: { name: "Hydrogen fluoride", info: "Highly toxic and corrosive; dissolves in water to form hydrofluoric acid; attacks glass and can cause deep burns." },
+  sih4: { name: "Silane", info: "Ignites spontaneously in air; used to deposit silicon films in semiconductor manufacturing." },
+  ph3: { name: "Phosphine", info: "Highly toxic and flammable; used in semiconductors and fumigation. Pure phosphine has little odour; impure samples smell of garlic." },
+  hcn: { name: "Hydrogen cyanide", info: "Highly toxic; inhibits cellular respiration; its boiling point is near room temperature. Used in chemical synthesis and fumigation." },
+  hcho: { name: "Formaldehyde", info: "Irritant and carcinogenic; aqueous formaldehyde is formalin. Used in resins and disinfection, but requires strict precautions." },
+  c2h2: { name: "Acetylene", info: "Welding gas; burns with oxygen at high temperature. Explosive with air and may decompose under pressure." },
+  c2h4: { name: "Ethylene", info: "Plant hormone; used in polyethylene manufacture and fruit ripening. Flammable and explosive with air." },
+  c2h6: { name: "Ethane", info: "A component of natural gas; used as a feedstock for ethylene production by cracking." },
+  c3h8: { name: "Propane", info: "Main component of LPG; used for cooking, heating and vehicle fuel." },
+  f2: { name: "Fluorine", info: "Extremely strong oxidant; highly toxic and corrosive; reacts violently with many substances." },
+  cl2: { name: "Chlorine", info: "Yellow-green and highly toxic; used in water treatment, bleaching and PVC manufacture. High concentrations irritate the respiratory tract." },
+  hbr: { name: "Hydrogen bromide", info: "Pungent and corrosive; dissolves in water to form hydrobromic acid. Used in pharmaceuticals and inorganic synthesis." },
+  hi: { name: "Hydrogen iodide", info: "Irritant; dissolves in water to form hydroiodic acid. Decomposes to iodine on exposure to light or heat." },
+  bf3: { name: "Boron trifluoride", info: "Strong Lewis acid; used in organic synthesis, semiconductors and resin curing. Reacts exothermically with water and is corrosive." },
+  sif4: { name: "Silicon tetrafluoride", info: "Irritant; hydrolyses in water to fluorosilicic acid and silica. Used in semiconductor processes." },
+  cf4: { name: "Carbon tetrafluoride", info: "Very stable and a strong greenhouse gas; used in semiconductor etching and refrigerant research." },
+  sf6: { name: "Sulphur hexafluoride", info: "Extremely stable greenhouse gas; used for insulation and arc quenching in high-voltage equipment." },
+  cos: { name: "Carbonyl sulphide", info: "Odorous and flammable; occurs in trace amounts in air and industrial processes; used in semiconductors." },
+  cocl2: { name: "Phosgene", info: "Extremely toxic gas that severely damages the lungs; formerly used as a chemical weapon. An important industrial intermediate." },
+  kr: { name: "Krypton", info: "Inert noble gas; used in lighting, lasers and flash lamps." },
+  xe: { name: "Xenon", info: "Inert noble gas; used in lighting, anaesthesia, ion thrusters and detectors." },
+  ch3cl: { name: "Chloromethane", info: "Flammable and toxic; formerly used as a refrigerant and fumigant, now regulated. Also a feedstock for silicones." },
+  ch3br: { name: "Bromomethane", info: "Toxic and ozone-depleting; formerly used as a soil fumigant, now strictly regulated." },
+  clo2: { name: "Chlorine dioxide", info: "Strong oxidant used for disinfection, bleaching and papermaking; unstable and may explode on heating or exposure to light." },
+  ch3f: { name: "Fluoromethane", info: "The simplest fluorinated organic compound; a flammable gas at room temperature. A potent greenhouse gas, used industrially as a refrigerant and synthesis feedstock." },
+  rn: { name: "Radon", info: "Radioactive noble gas, mainly radon-222; produced by radium decay. Accumulation indoors increases the risk of lung cancer." },
+  b2h6: { name: "Diborane", info: "Colourless, extremely flammable gas; hydrolyses in water. Highly toxic; used in organic synthesis and semiconductor doping." },
+  nf3: { name: "Nitrogen trifluoride", info: "Colourless, almost odourless potent greenhouse gas; decomposes at high temperature and is strongly oxidising; incompatible with reducing agents; used in semiconductor and LCD cleaning. High concentrations cause suffocation." },
+  ash3: { name: "Arsine", info: "Highly toxic and flammable; a colourless gas at room temperature. Used for arsenic doping in semiconductor manufacturing." },
+  h2se: { name: "Hydrogen selenide", info: "Highly toxic with a foul odour; a stronger reducing agent than hydrogen sulphide. Used in selenium compound synthesis and semiconductor research." },
+  h2te: { name: "Hydrogen telluride", info: "Unstable, highly toxic colourless gas; decomposes easily; mainly used in research." },
+  ch3sh: { name: "Methanethiol", info: "Extremely foul-smelling, flammable organic gas; a natural-gas odourant and organic synthesis intermediate." },
+  c2h5cl: { name: "Chloroethane", info: "Flammable and toxic; formerly used as a local anaesthetic and refrigerant, now mainly in chemical synthesis." },
+  c2n2: { name: "Cyanogen", info: "Cyanogen; colourless, highly toxic and flammable; used in organic synthesis and welding." },
+  geh4: { name: "Germane", info: "Germane; spontaneously flammable and highly toxic; used for germanium doping in semiconductors." },
+  si2h6: { name: "Disilane", info: "Disilane; spontaneously flammable; used to deposit silicon films in semiconductor manufacturing." },
+  cof2: { name: "Carbonyl fluoride", info: "Carbonyl fluoride; highly toxic and corrosive; forms HF and CO₂ with water. Used in organic synthesis." },
+  so2f2: { name: "Sulphuryl fluoride", info: "Sulphuryl fluoride; a colourless, odourless greenhouse gas used as a fumigant." },
+  nocl: { name: "Nitrosyl chloride", info: "Nitrosyl chloride; a yellow, highly toxic, corrosive gas used in organic synthesis." },
+  pf3: { name: "Phosphorus trifluoride", info: "Phosphorus trifluoride; a colourless, highly toxic gas; an important ligand in coordination chemistry." },
+  pf5: { name: "Phosphorus pentafluoride", info: "Phosphorus pentafluoride; a strong Lewis acid that reacts vigorously with water; used in catalysis and semiconductors." },
+  sef6: { name: "Selenium hexafluoride", info: "Selenium hexafluoride; a colourless, odourless, highly toxic gas with oxidising properties; incompatible with reducing agents; used in electrical insulation." },
+  clf3: { name: "Chlorine trifluoride", info: "Chlorine trifluoride; an extremely strong oxidant and fluorinating agent; highly toxic and corrosive; reacts violently with water." },
+  f2o: { name: "Oxygen difluoride", info: "Oxygen difluoride; a colourless, strongly oxidising, highly toxic gas. Used in special fluorination reactions." },
+  so2: { name: "Sulphur dioxide", info: "Irritant, suffocating gas; a major air pollutant; dissolves in water to form sulphurous acid. Used in sulphuric acid manufacture, bleaching and preservation." },
+  bcl3: { name: "Boron trichloride", info: "Strong Lewis acid; hydrolyses violently in water to HCl; used in organic synthesis and semiconductor processing." },
+  n2f4: { name: "Dinitrogen tetrafluoride", info: "Dinitrogen tetrafluoride; a colourless, strongly oxidising gas; used in organic fluorination and synthesis." },
+  cl2o: { name: "Dichlorine monoxide", info: "Dichlorine monoxide; a yellow-brown, strongly oxidising gas, explosive; used in bleaching and chemical synthesis." },
+  gef4: { name: "Germanium tetrafluoride", info: "Germanium tetrafluoride; a colourless, water-hydrolysing irritant gas; used in semiconductors." },
+  ch5n: { name: "Methylamine", info: "Colourless, fishy-smelling, flammable basic gas; used in pharmaceuticals, pesticides and organic synthesis." },
+  c2h7n: { name: "Dimethylamine", info: "Colourless, fishy-smelling, flammable basic gas; used in pharmaceuticals and organic synthesis." },
+  c3h9n: { name: "Trimethylamine", info: "Colourless, fishy-smelling, flammable basic gas; used in organic synthesis and sterilisation." },
+  c2h6o: { name: "Dimethyl ether", info: "Colourless, ethereal-smelling, flammable gas; used as a solvent, refrigerant and fuel." },
+  c2h4o: { name: "Ethylene oxide", info: "Colourless ethereal gas; carcinogenic and flammable; used in medical device sterilisation and the chemical industry." },
+  c3h6: { name: "Propene", info: "Colourless, flammable gas; feedstock for polypropylene." },
+  c3h4: { name: "Propyne", info: "Colourless, flammable gas; organic synthesis feedstock." },
+  c4h6: { name: "1,3-Butadiene", info: "Colourless, flammable gas; feedstock for synthetic rubber and plastics." },
+  c4h8: { name: "1-Butene", info: "Colourless, flammable gas; polyolefin feedstock." },
+  c4h10: { name: "Butane", info: "Colourless, flammable gas; component of lighters and LPG." },
+  c2h3cl: { name: "Vinyl chloride", info: "Vinyl chloride; carcinogenic and flammable; the monomer for PVC." },
+  c2h3f: { name: "Vinyl fluoride", info: "Vinyl fluoride; a colourless, flammable gas; feedstock for fluoropolymers." },
+  c2h2f2: { name: "Vinylidene fluoride", info: "Vinylidene fluoride; a flammable gas; monomer for polyvinylidene fluoride (PVDF)." },
+  c2f4: { name: "Tetrafluoroethylene", info: "Tetrafluoroethylene; a colourless, flammable gas; monomer for PTFE (Teflon); may polymerise explosively." },
+  c3f6: { name: "Hexafluoropropene", info: "Hexafluoropropene; a colourless gas used in fluororubbers and fluoroplastics." },
+  asf5: { name: "Arsenic pentafluoride", info: "Arsenic pentafluoride; a colourless, strongly Lewis-acidic and fluorinating gas; hydrolyses violently in water; may react violently or explode with reducing agents; used in organic synthesis and semiconductors." },
+  ch5as: { name: "Methylarsine", info: "Methylarsine (methylarsenic hydride); a colourless, highly toxic, flammable gas with a garlic odour; forms an arsenic mirror in the Marsh test." },
+  sbh3: { name: "Stibine", info: "Stibine; colourless, highly toxic, flammable and unstable; decomposes on heating; can form a black antimony mirror in the Marsh test." },
+  snh4: { name: "Stannane", info: "Stannane; colourless, highly toxic, spontaneously flammable and very unstable; decomposes on heating, depositing a silver-grey tin mirror." },
+  bih3: { name: "Bismuthine", info: "Bismuthine; colourless, fishy-smelling, flammable and very unstable; decomposes on heating, depositing a silver-grey bismuth mirror." },
+  ccl3f: { name: "Trichlorofluoromethane (CFC-11)", info: "CFC-11; formerly used as a refrigerant and foaming agent; ozone-depleting and now phased out." },
+  ccl2f2: { name: "Dichlorodifluoromethane (CFC-12)", info: "CFC-12; a common old refrigerant and aerosol propellant; ozone-depleting." },
+  chclf2: { name: "Chlorodifluoromethane (HCFC-22)", info: "HCFC-22; a common air-conditioning refrigerant; less ozone-depleting than CFCs but still regulated." },
+  chf3: { name: "Trifluoromethane (HFC-23)", info: "HFC-23; a refrigerant and semiconductor-process by-product; a very potent greenhouse gas." },
+  ch2f2: { name: "Difluoromethane (HFC-32)", info: "HFC-32; a common refrigerant blend component; flammable and with a lower global-warming potential." },
+  c2h3f3: { name: "1,1,1-Trifluoroethane (HFC-143a)", info: "HFC-143a; a common refrigerant-blend component; extremely flammable and with a high global-warming potential." },
+  c2h2f4: { name: "1,1,1,2-Tetrafluoroethane (HFC-134a)", info: "HFC-134a; a common refrigerant for cars and refrigerators; high global-warming potential." },
+  c2hf5: { name: "Pentafluoroethane (HFC-125)", info: "HFC-125; used in fire suppression and refrigerant blends; high global-warming potential." },
+  c2h4f2: { name: "1,1-Difluoroethane (HFC-152a)", info: "HFC-152a; an aerosol propellant and refrigerant; flammable and with a lower global-warming potential." },
+  c3hf7: { name: "1,1,1,2,3,3,3-Heptafluoropropane (HFC-227ea)", info: "HFC-227ea (FM-200); a clean-agent fire suppressant, also used as a refrigerant." },
+  cbrf3: { name: "Bromotrifluoromethane (Halon 1301)", info: "Halon 1301; a fire suppressant; ozone-depleting and now regulated." },
+  cbrclf2: { name: "Bromochlorodifluoromethane (Halon 1211)", info: "Halon 1211; used in hand-held fire extinguishers; ozone-depleting and now regulated." },
+  sf4: { name: "Sulphur tetrafluoride", info: "Sulphur tetrafluoride; a strong fluorinating agent that reacts vigorously with water; toxic." },
+  clcn: { name: "Cyanogen chloride", info: "Cyanogen chloride; a highly toxic gas formerly used as a chemical warfare agent and now a chemical intermediate." },
+  wf6: { name: "Tungsten hexafluoride", info: "Tungsten hexafluoride; a gas used for tungsten deposition in semiconductors; hydrolyses vigorously in water; toxic." }
+};
+const TEST_EN = {
+  appearance: {
+    name: "Appearance",
+    desc: "Observe the colour and state at room temperature and pressure.",
+    defaultResult: "Colourless gas"
+  },
+  odor: {
+    name: "Odour (simulated)",
+    desc: "A virtual sensor simulates odour; never sniff an unknown gas in real life.",
+    defaultResult: "Almost odourless"
+  },
+  density: {
+    name: "Density (relative to air)",
+    desc: "Air density = 1.00; estimated from molar mass and shown to one decimal place.",
+    defaultResult: null
+  },
+  water: {
+    name: "Water solubility / reaction with water",
+    desc: "Observe solubility or reaction with water; results record only observable changes such as dissolving, bubbles, fumes, colour or precipitate.",
+    defaultResult: "Sparingly soluble"
+  },
+  litmus: {
+    name: "Moist litmus paper",
+    desc: "Observe acidic, alkaline or bleaching behaviour.",
+    defaultResult: "No colour change"
+  },
+  combustion: {
+    name: "Combustion and support of combustion",
+    desc: "Use a burning splint and glowing embers to test flammability, support of combustion and spontaneous ignition; flame colour and smoke are reported by 'Flame colour'. Reaction products are not shown directly.",
+    defaultResult: "Not flammable; extinguishes flame; does not support combustion"
+  },
+  flame: {
+    name: "Flame colour",
+    desc: "If the sample is flammable, ignite it and observe flame colour and smoke (simulated).",
+    defaultResult: "Not flammable (no flame)"
+  },
+  limewater: {
+    name: "Limewater",
+    desc: "Bubble the gas through clear limewater; observe turbidity or precipitate.",
+    defaultResult: "No obvious change"
+  },
+  ki: {
+    name: "Starch–potassium iodide paper",
+    desc: "Tests oxidising power; a positive result turns the paper blue.",
+    defaultResult: "Paper does not turn blue"
+  },
+  kmno4: {
+    name: "Acidified potassium manganate(VII)",
+    desc: "Tests reducing power or unsaturation; a positive result decolourises the solution.",
+    defaultResult: "Purple colour persists"
+  },
+  agno3: {
+    name: "Silver nitrate (with ammonia confirmation)",
+    desc: "Bubble the gas into silver nitrate solution; observe precipitate colour and, if needed, solubility in aqueous ammonia. Aldehydes may give a silver mirror.",
+    defaultResult: "No precipitate"
+  },
+  cuo: {
+    name: "Heated copper(II) oxide",
+    desc: "Pass the gas over heated black copper(II) oxide; observe solid colour, water droplets and indicator colour changes.",
+    defaultResult: "No obvious change to the black copper oxide"
+  },
+  bromine: {
+    name: "Bromine water",
+    desc: "Bubble the gas through orange-red bromine water.",
+    defaultResult: "Orange-red colour persists"
+  },
+  marsh: {
+    name: "Marsh test",
+    desc: "Simulates the Marsh test: the sample is mixed with reducing hydrogen from zinc/acid and passed through a heated tube; observe which mirror forms (As, Sb, Se, Te, Si, Ge, Sn, Bi, etc.).",
+    defaultResult: "No mirror"
+  },
+  leadAcetate: {
+    name: "Lead(II) acetate paper",
+    desc: "Test with moist lead(II) acetate paper; observe whether it turns black.",
+    defaultResult: "Paper does not turn black"
+  },
+  whiteFume: {
+    name: "White fumes with concentrated HCl",
+    desc: "Hold a glass rod moistened with concentrated hydrochloric acid near the sample; observe whether white fumes form.",
+    defaultResult: "No white fumes"
+  },
+  nessler: {
+    name: "Nessler's reagent",
+    desc: "Bubble the gas into Nessler's reagent; observe any precipitate or colour change.",
+    defaultResult: "No obvious change"
+  },
+  pdcl2: {
+    name: "Palladium(II) chloride paper",
+    desc: "Expose moist palladium(II) chloride paper to the sample; observe whether it turns black.",
+    defaultResult: "Paper does not turn black"
+  },
+  fehling: {
+    name: "Fehling's / Benedict's solution",
+    desc: "Heat with Fehling's or Benedict's solution; observe any brick-red precipitate.",
+    defaultResult: "No brick-red precipitate"
+  },
+  schiff: {
+    name: "Schiff's reagent",
+    desc: "Bubble the gas into Schiff's reagent; observe whether a pink colour appears.",
+    defaultResult: "No pink colour"
+  },
+  dnph: {
+    name: "2,4-DNPH reagent",
+    desc: "Add 2,4-DNPH reagent; observe whether a yellow or orange precipitate forms.",
+    defaultResult: "No yellow or orange precipitate"
+  },
+  baCl2: {
+    name: "Barium chloride (after oxidation)",
+    desc: "Oxidise the sample with hydrogen peroxide, then add barium chloride solution; observe whether a white precipitate forms.",
+    defaultResult: "No white precipitate"
+  },
+  cucl: {
+    name: "Ammoniacal copper(I) chloride",
+    desc: "Bubble the gas into ammoniacal copper(I) chloride solution; observe whether a red precipitate forms.",
+    defaultResult: "No red precipitate"
+  },
+  ir: {
+    name: "IR spectrum: functional-group region",
+    desc: "Only functional-group bands between 4000 and 1500 cm⁻¹.",
+    defaultResult: "No obvious absorption in this region"
+  },
+  irFingerprint: {
+    name: "IR spectrum: fingerprint region",
+    desc: "Only fingerprint bands below 1500 cm⁻¹.",
+    defaultResult: "No obvious absorption in this region"
+  },
+  ms: {
+    name: "Mass spectrum: molecular ion peak",
+    desc: "Only the molecular ion M⁺ m/z and isotope pattern; fragments require a separate test.",
+    defaultResult: "No molecular ion peak"
+  },
+  msFragments: {
+    name: "Mass spectrum: fragment peaks",
+    desc: "Only main fragment ion peaks; the molecular ion requires a separate test.",
+    defaultResult: "No obvious fragment peaks"
+  },
+  uvvis: {
+    name: "UV–visible absorption",
+    desc: "Whether there is significant absorption above 200 nm.",
+    defaultResult: "No significant absorption above 200 nm"
+  },
+  para: {
+    name: "Paramagnetism",
+    desc: "Tests for unpaired electrons.",
+    defaultResult: "Diamagnetic"
+  },
+  dipole: {
+    name: "Dipole moment",
+    desc: "Measures molecular polarity.",
+    defaultResult: "0 D (nonpolar)"
+  },
+  discharge: {
+    name: "Discharge emission",
+    desc: "Characteristic colour in a low-pressure discharge tube (simplified).",
+    defaultResult: "No characteristic colour"
+  },
+  radioactivity: {
+    name: "Radioactivity test",
+    desc: "Measures radioactivity with an α/β/γ detector.",
+    defaultResult: "No significant radioactivity (background level)"
+  }
+};
+const RESULT_EN = {
+  "0 D（非極性）": "0 D (nonpolar)",
+  "0.08 D（極弱極性）": "0.08 D (very weakly polar)",
+  "200–300 nm 強吸收；可見光有弱 Chappuis 帶": "Strong absorption at 200–300 nm; weak visible Chappuis band",
+  "200–400 nm 強吸收；可見光吸收（紅棕色）": "Strong absorption at 200–400 nm; visible absorption (red-brown)",
+  "250–300 nm 有吸收（C=O n→π*）": "Absorption at 250–300 nm (C=O n→π*)",
+  "290–320 nm 有吸收": "Absorption at 290–320 nm",
+  "α 放射性（氡-222，半衰期約 3.8 天）": "α radioactivity (radon-222, half-life about 3.8 days)",
+  "不燃；一般不助燃；強氧化性": "Not flammable; generally does not support combustion; strongly oxidising",
+  "不燃；可助燃（餘燼復燃）": "Not flammable; supports combustion (rekindles embers)",
+  "不燃；在空氣中逐漸變成紅棕色；不助燃": "Not flammable; gradually turns red-brown in air; does not support combustion",
+  "不燃；強力助燃（餘燼復燃，燃燒木條更旺）": "Not flammable; strongly supports combustion (rekindles embers and makes a burning splint burn more brightly)",
+  "不燃；強氧化性": "Not flammable; strongly oxidising",
+  "不燃；強氧化性，可助燃": "Not flammable; strongly oxidising; supports combustion",
+  "不燃；強氧化性，可助燃某些物質": "Not flammable; strongly oxidising; supports combustion of some substances",
+  "不燃；極強氧化性，可助燃": "Not flammable; extremely strongly oxidising; supports combustion",
+  "不燃；高溫下分解，具強氧化性": "Not flammable; decomposes at high temperature and is strongly oxidising",
+  "不適惡臭": "Unpleasant foul odour",
+  "乳白色混濁；過量時沉澱溶解": "Milky turbidity; precipitate dissolves in excess",
+  "乾草／霉味": "Hay / musty odour",
+  "先紅後漂白": "Turns red, then bleaches",
+  "刺激嗆鼻": "Irritating and choking",
+  "刺激性": "Irritating",
+  "刺激性嗆鼻": "Irritating and choking",
+  "刺激苦杏仁味": "Irritating bitter-almond odour",
+  "刺鼻": "Pungent",
+  "刺鼻、漂白味": "Pungent, bleaching odour",
+  "加入氨性硝酸銀後，出現白色／淡黃色沉澱": "White / pale yellow precipitate forms with ammoniacal silver nitrate",
+  "加入氨性硝酸銀後，出現白色／類白色沉澱": "White / off-white precipitate forms with ammoniacal silver nitrate",
+  "可溶": "Soluble",
+  "可溶（1:1.5）": "Soluble (1:1.5)",
+  "可溶（1:1）": "Soluble (1:1)",
+  "可溶（1:2.6）": "Soluble (1:2.6)",
+  "可溶（1:2）；溶液呈淺黃綠色，有漂白味": "Soluble (1:2); pale yellow-green solution with a bleaching odour",
+  "可溶（1:40）": "Soluble (1:40)",
+  "可溶；溶液呈淡黃色，有漂白味": "Soluble; pale yellow solution with a bleaching odour",
+  "可溶；溶液呈黃綠色": "Soluble; yellow-green solution",
+  "可燃": "Flammable",
+  "可燃；不助燃": "Flammable; does not support combustion",
+  "可燃；可能發生爆炸性自聚": "Flammable; may polymerise explosively",
+  "可燃；含雜質時易自燃": "Flammable; impure samples ignite easily",
+  "可燃；點燃有「噗」聲；不助燃": "Flammable; burns with a pop; does not support combustion",
+  "可見光吸收（黃色）": "Visible absorption (yellow)",
+  "可見光與 UV 有強吸收（呈黃綠色）": "Strong visible and UV absorption (yellow-green)",
+  "可見光藍區有弱吸收（淡黃色）": "Weak absorption in the blue visible region (pale yellow)",
+  "吸收可見藍光（呈黃綠色）；UV 約 330 nm": "Absorbs blue visible light (yellow-green); UV about 330 nm",
+  "在氧中可燃；不助燃": "Flammable in oxygen; does not support combustion",
+  "幾乎無味（工業品有大蒜味）": "Almost odourless (industrial grade smells of garlic)",
+  "弱酸性：淡紅": "Weakly acidic: pale red",
+  "強烈刺鼻（氨味）": "Strongly pungent (ammonia odour)",
+  "強烈魚腥味": "Strong fishy odour",
+  "微弱刺鼻（純度不定）": "Faintly pungent (purity varies)",
+  "微弱惡臭": "Faint foul odour",
+  "微弱甜味": "Faint sweet odour",
+  "微溶": "Slightly soluble",
+  "微甜味": "Faint sweet odour",
+  "微甜／芳香味": "Faint sweet / aromatic odour",
+  "微甜／醚味": "Faint sweet / ethereal odour",
+  "明亮淡藍色": "Bright pale blue",
+  "明亮黃白色，有黑煙": "Bright yellow-white, black smoke",
+  "明亮黃色，有黑煙": "Bright yellow, black smoke",
+  "極易溶": "Very soluble",
+  "極易溶（1:500）；冒白煙": "Very soluble (1:500); white fumes",
+  "極易溶（1:700）": "Very soluble (1:700)",
+  "極易溶；冒白煙": "Very soluble; white fumes",
+  "極易燃；可自燃": "Extremely flammable; may ignite spontaneously",
+  "橙紅色": "Orange-red",
+  "橙紅色褪去": "Orange-red colour disappears",
+  "淡灰藍色": "Pale grey-blue",
+  "淡紫色": "Pale violet",
+  "淡藍白色": "Pale blue-white",
+  "淡藍色": "Pale blue",
+  "淡藍色（幾乎無色）": "Pale blue (almost colourless)",
+  "淡藍色；冒白色煙霧": "Pale blue; white smoke",
+  "淡黃綠色": "Pale yellow-green",
+  "淡黃綠色，冒白色煙霧": "Pale yellow-green, white smoke",
+  "淡黃色": "Pale yellow",
+  "淡黃色沉澱；不溶於氨水": "Pale yellow precipitate; insoluble in aqueous ammonia",
+  "淡黃色沉澱；溶於濃氨水": "Pale yellow precipitate; soluble in concentrated aqueous ammonia",
+  "漂白": "Bleaches",
+  "灰藍／白色": "Grey-blue / white",
+  "無色氣體；遇濕空氣發白煙": "Colourless gas; white fumes in moist air",
+  "特殊甜味／刺鼻": "Unusual sweet / pungent odour",
+  "甜味／氯仿味": "Sweet / chloroform-like odour",
+  "白煙": "White fumes",
+  "白色沉澱": "White precipitate",
+  "白色沉澱；溶於氨水": "White precipitate; soluble in aqueous ammonia",
+  "白色沉澱；溶於稀氨水": "White precipitate; soluble in dilute aqueous ammonia",
+  "白色沉澱；過量時溶解": "White precipitate; dissolves in excess",
+  "磚紅色沉澱": "Brick-red precipitate",
+  "米白／橙黃色": "Off-white / orange-yellow",
+  "粉紅色": "Pink",
+  "粉紅／淡紫色": "Pink / pale violet",
+  "粉紅／紫紅色": "Pink / purple-red",
+  "紅棕色": "Red-brown",
+  "紅色沉澱": "Red precipitate",
+  "紫紅色褪去": "Purple colour disappears",
+  "紫紅色褪去，溶液出現淡黃色混濁": "Purple colour disappears; pale yellow turbidity appears",
+  "紫羅蘭色": "Violet",
+  "紫色": "Purple",
+  "綠色（硼的特徵）": "Green (characteristic of boron)",
+  "腐敗蒜味": "Rotten garlic odour",
+  "腐敗蛋味／刺激": "Rotten egg / irritant odour",
+  "腐敗蛋味／蒜味": "Rotten egg / garlic odour",
+  "腐爛椰菜／臭鼬味": "Rotten cabbage / skunk odour",
+  "自燃": "Spontaneously flammable",
+  "自燃；在空氣中燃燒": "Spontaneously flammable; burns in air",
+  "自燃；在空氣中自行燃燒": "Spontaneously flammable; burns unaided in air",
+  "臭蛋味": "Rotten-egg odour",
+  "與氨性硝酸銀共熱後，管壁出現銀色鏡面": "After heating with ammoniacal silver nitrate, a silver mirror forms on the tube wall",
+  "與水劇烈反應；冒大量白煙": "Reacts vigorously with water; dense white fumes",
+  "與水劇烈反應；冒白煙": "Reacts vigorously with water; white fumes",
+  "與水劇烈反應；冒白煙並出現白色沉澱": "Reacts vigorously with water; white fumes and a white precipitate",
+  "與水劇烈反應；冒白煙並產生氣泡": "Reacts vigorously with water; white fumes and bubbles",
+  "與水反應；冒白煙": "Reacts with water; white fumes",
+  "與水反應；冒白煙並產生氣泡": "Reacts with water; white fumes and bubbles",
+  "與水反應；產生氣泡": "Reacts with water; bubbles",
+  "與水反應；產生白色沉澱，冒白煙": "Reacts with water; white precipitate and white fumes",
+  "與水反應；產生白色膠狀沉澱，冒白煙": "Reacts with water; white gelatinous precipitate and white fumes",
+  "與水反應；紅棕色氣體逐漸褪色": "Reacts with water; the red-brown gas gradually fades",
+  "與還原劑劇烈反應（可能爆炸），無法形成鏡": "Reacts violently with the reducing agent (may explode); no mirror forms",
+  "苦杏仁味（部分人無法聞出）": "Bitter-almond odour (some people cannot detect it)",
+  "蒜臭／魚腥味": "Garlicky / fishy odour",
+  "藍紫色": "Blue-violet",
+  "試紙變藍（強氧化性）": "Paper turns blue (strongly oxidising)",
+  "試紙變黑": "Paper turns black",
+  "變紅": "Turns red",
+  "變紅（弱酸性）": "Turns red (weakly acidic)",
+  "變藍": "Turns blue",
+  "通過加熱管後，管壁出現灰黑色碲鏡（Te）": "After passing through the heated tube, a grey-black tellurium mirror (Te) forms on the tube wall",
+  "通過加熱管後，管壁出現灰黑色鍺鏡（Ge）": "After passing through the heated tube, a grey-black germanium mirror (Ge) forms on the tube wall",
+  "通過加熱管後，管壁出現烏黑色銻鏡（Sb）": "After passing through the heated tube, a black antimony mirror (Sb) forms on the tube wall",
+  "通過加熱管後，管壁出現紅棕色硒鏡（Se）": "After passing through the heated tube, a red-brown selenium mirror (Se) forms on the tube wall",
+  "通過加熱管後，管壁出現褐黑色矽鏡（Si）": "After passing through the heated tube, a brown-black silicon mirror (Si) forms on the tube wall",
+  "通過加熱管後，管壁出現銀灰色鉍鏡（Bi）": "After passing through the heated tube, a silver-grey bismuth mirror (Bi) forms on the tube wall",
+  "通過加熱管後，管壁出現銀灰色錫鏡（Sn）": "After passing through the heated tube, a silver-grey tin mirror (Sn) forms on the tube wall",
+  "通過加熱管後，管壁出現黑褐色砷鏡（As）": "After passing through the heated tube, a black-brown arsenic mirror (As) forms on the tube wall",
+  "醚味": "Ethereal odour",
+  "醚味／微甜": "Ethereal / faint sweet odour",
+  "難溶": "Sparingly soluble",
+  "雷雨後般的腥味": "Ozone-like odour after a thunderstorm",
+  "順磁性（一個未成對電子）": "Paramagnetic (one unpaired electron)",
+  "順磁性（兩個未成對電子）": "Paramagnetic (two unpaired electrons)",
+  "魚腥味": "Fishy odour",
+  "魚腥味／氨味": "Fishy / ammonia odour",
+  "黃綠色": "Yellow-green",
+  "黃綠色至橙黃色": "Yellow-green to orange-yellow",
+  "黃色": "Yellow",
+  "黃色沉澱": "Yellow precipitate",
+  "黃色沉澱；不溶於氨水": "Yellow precipitate; insoluble in aqueous ammonia",
+  "黃色逐漸轉灰黑色沉澱": "Yellow colour gradually turns into a grey-black precipitate",
+  "黃褐色": "Yellow-brown",
+  "黃褐色沉澱": "Yellow-brown precipitate",
+  "黑色固體變紅；沒有明顯水珠": "Black solid turns red; no obvious water droplets",
+  "黑色固體變紅；管壁出現水珠": "Black solid turns red; water droplets on tube wall",
+  "黑色固體變紅；管壁出現水珠，白色粉末變藍": "Black solid turns red; water droplets on tube wall and white powder turns blue",
+  "黑色沉澱；不溶於氨水": "Black precipitate; insoluble in aqueous ammonia"
+};
+const UI = {
+  zh: {
+    metaTitle: "猜氣 · 未知氣體實驗室",
+    metaDescription: "猜氣：用化學檢驗與儀器檢驗，推理出未知純氣體的化學式。",
+    brandTitle: "猜氣",
+    brandSubtitle: "未知氣體實驗室",
+    galleryButtonAria: "氣體圖鑑",
+    helpButtonAria: "遊玩說明",
+    themeToLightAria: "切換至淺色外觀",
+    themeToDarkAria: "切換至深色外觀",
+    languageToEnAria: "切換至英文版",
+    languageToZhAria: "切換至中文版",
+    sampleUnknown: "未知純氣體",
+    progressAria: "已破解 {solved}/{total}，打開氣體圖鑑",
+    statsAria: "本局使用狀況",
+    statCost: "消耗",
+    statGuesses: "猜測",
+    statStars: "三星",
+    newSample: "換一個樣本",
+    giveUp: "公布答案",
+    logAria: "實驗紀錄",
+    chemicalButton: "🧪 化學檢驗",
+    instrumentButton: "🔬 儀器檢驗",
+    formulaLabel: "輸入未知氣體的化學式",
+    formulaPlaceholder: "輸入化學式，例如 CO₂",
+    identifyButton: "鑑定",
+    formulaHelper: "只接受化學式，可用 CO2 或 CO₂；大小寫不拘。",
+    formulaHelperEmpty: "檢驗額度已用完；仍可輸入化學式或公布答案。",
+    nextButton: "下一個樣本",
+    closeAria: "關閉",
+    closeButton: "關閉",
+    noscript: "這個遊戲需要啟用 JavaScript。",
+    testGroupChemical: "化學檢驗",
+    testGroupInstrument: "儀器檢驗",
+    testGroupChemicalTitle: "化學檢驗",
+    testGroupInstrumentTitle: "儀器檢驗",
+    testChip: "{group} {points}",
+    testUsedBadge: "已完成",
+    testSearchLabel: "搜尋檢驗項目",
+    testSearchPlaceholder: "搜尋檢驗項目",
+    testsDesc: "每項檢驗消耗 1–3 點；本次最多可選 {max} 項。本局剩餘 {left} 點額度。",
+    testsEmpty: "找不到符合的檢驗項目。",
+    selectionInfo: "已選 {selected}／{max} · 本次 {points}",
+    runTests: "開始檢驗",
+    introBrief: "BRIEF",
+    introLead: "樣本已送入檢驗室。請用<strong>化學檢驗</strong>或<strong>儀器檢驗</strong>收集線索，再於下方輸入化學式。",
+    introLimits: "本局有 {testLimit} 點檢驗額度、{guessLimit} 次猜測；每次最多可同時選 {batch} 項檢驗。水溶性、燃燒與密度每項消耗 2 點；其餘化學檢驗與其他儀器每項消耗 1 點；質譜兩項、紅外光譜兩項與偶極矩每項消耗 3 點。同一樣本不能重複做同一項。",
+    introStars: "評星：本局消耗點數＋猜測次數不超過 {threeStar} 得三星、不超過 {twoStar} 得二星；成功猜中至少一星，猜不中零星。只有曾獲三星的氣體會從隨機抽樣排除。",
+    introAllMastered: "全部 {total} 種氣體都已三星精通，這個樣本是複習模式。",
+    guessCorrect: "你提交了 <span class=\"guess-formula\">{formula}</span>，<strong>正確。</strong>",
+    guessWrong: "你提交了 <span class=\"guess-formula\">{formula}</span>。這不是這個樣本。{ending}",
+    guessRemaining: "還有 <strong>{left}</strong> 次猜測機會。",
+    guessFinal: "猜測次數已用完，公布答案。",
+    resultSolved: "✓ 鑑定成功",
+    resultFailed: "正確答案（猜測次數已用完）",
+    resultGaveUp: "正確答案（已公布）",
+    resultVariants: "亦接受：{variants}",
+    resultMetaUsed: "本局消耗 {used} / {limit} 點",
+    resultMetaGuesses: "猜測 {count} / {limit}",
+    resultMetaSolved: "已破解 {solved} / {total}",
+    resultMetaFailed: "已記錄為尚未猜中",
+    resultMetaCollected: "已收進圖鑑",
+    resultStarsAria: "本局 {earned} 顆星，最高 {best} 顆星",
+    resultStarsCopy: "本局 {earned} 顆星 · 最高 {best} 顆星",
+    resultMolarMass: "分子量 {mw}",
+    galleryTitle: "氣體圖鑑",
+    galleryEyebrow: "GALLERY",
+    gallerySummary: "已挑戰 <strong>{tried}</strong>／{total} 種 · 已破解 <strong>{solved}</strong>／{total} 種 · 三星 <strong>{mastered}</strong>／{total} 種{suffix}。",
+    galleryAllMasteredSuffix: "，全部三星精通",
+    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；三星後不再被隨機抽中。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryEmpty: "尚未挑戰任何氣體。完成第一個樣本後，它會出現在這裡。",
+    gallerySolvedAria: "查看 {formula} {name}，最高 {stars} 顆星",
+    galleryAttemptedAria: "查看 {formula} {name}，尚未猜中，最高 0 顆星",
+    galleryAttemptedStatus: "尚未猜中",
+    galleryLockedAria: "尚未破解",
+    galleryLockedName: "尚未破解",
+    galleryVariants: " · 亦接受：{variants}",
+    galleryMeta: "{kind} · 分子量 {mw}{variants}",
+    galleryPracticeButton: "🧪 自由檢驗",
+    galleryPracticeAria: "對 {formula} {name} 進行自由檢驗",
+    galleryFootStars: "三星 {mastered}／{total}",
+    practiceTitle: "自由檢驗",
+    practiceEyebrow: "PRACTICE",
+    practiceIntro: "<strong>{formula} {name}</strong>：可自由執行全部檢驗；做過的項目會顯示「已檢驗」。不消耗額度、不計星等，也不影響目前進度。",
+    practiceSectionChemical: "化學檢驗",
+    practiceSectionInstrument: "儀器檢驗",
+    practiceSectionCount: "{count} 項",
+    practiceRun: "檢驗",
+    practiceRunAria: "對這個氣體執行 {name}",
+    practiceTested: "已檢驗",
+    practiceTestedAria: "已檢驗：{name}",
+    practicePending: "尚未檢驗",
+    practiceFoot: "自由練習模式",
+    practiceBack: "返回圖鑑",
+    "sample.progress": "已破解 {solved}/{total}",
+    noTestPointsTitle: "檢驗額度已用完",
+    toastNoPoints: "檢驗額度已用完，直接輸入化學式或公布答案。",
+    toastMaxSelection: "一次最多選 {max} 項。",
+    toastNotEnoughPoints: "檢驗額度不足（剩餘 {left} 點）。",
+    toastNoTests: "沒有可進行的檢驗。",
+    toastTestsDone: "已完成 {count} 項檢驗（消耗 {points}）。",
+    toastTestsDoneEmpty: "已完成檢驗；檢驗額度已用完。",
+    toastEmptyFormula: "請輸入化學式，例如 CO2 或 CH4。",
+    toastInvalidFormula: "請輸入化學式（只接受化學式，不是名稱），例如 CO2 或 CH4。",
+    toastAllMastered: "全部 {total} 種氣體已三星精通！",
+    toastCorrect: "答對了！本局 {stars} 顆星，已收進圖鑑。",
+    toastFailed: "猜測次數已用完，已公布答案；本局 0 顆星。",
+    toastWrong: "不是這個樣本，還有 {left} 次猜測。",
+    confirmGiveUp: "要公布這個樣本的答案嗎？公布後不會計入已破解，圖鑑會記錄為尚未猜中。",
+    toastGaveUp: "已公布答案；本局 0 顆星。",
+    confirmNewSample: "要放棄目前樣本，換一個樣本嗎？",
+    toastReviewMode: "全部 {total} 種氣體已三星精通，進入複習模式。",
+    confirmReset: "要清除所有已破解、已挑戰紀錄、星級和目前樣本，重新開始嗎？",
+    toastReset: "已清除進度，開始新樣本。",
+    helpEyebrow: "HOW TO PLAY",
+    helpTitle: "玩法說明",
+    helpReset: "清除進度",
+    helpClose: "關閉",
+    helpHtml: `
+      <section class="help-section">
+        <h3>任務</h3>
+        <p>每局隨機抽一種純氣體。透過化學檢驗與儀器檢驗找線索，然後在下方輸入它的化學式。鑑定成功就能增加「已破解」數量，並依本局消耗額度與猜測次數取得星級。</p>
+      </section>
+      <section class="help-section">
+        <h3>次數</h3>
+        <p>每局有 {testLimit} 點檢驗額度與 {guessLimit} 次猜測。每次最多可同時選 {batch} 項檢驗；水溶性、燃燒與密度每項消耗 2 點，其餘化學檢驗與其他儀器每項消耗 1 點，質譜兩項、紅外光譜兩項與偶極矩每項消耗 3 點。同一樣本不能重複做同一項。猜測次數用完或按「公布答案」後，該樣本不會計入已破解，圖鑑會記錄為尚未猜中（零星）。</p>
+        <p>紅外光譜與質譜各拆成兩項：紅外分「官能團區」與「指紋區」，質譜分「分子離子峰」與「碎片峰」。這些強儀器每項都要各自消耗 3 點檢驗額度。</p>
+        <p>化學檢驗大致依初中、高中、大學的學習順序排列；儀器檢驗維持原有次序。</p>
+      </section>
+      <section class="help-section">
+        <h3>星級</h3>
+        <p>每次成功猜中，以「本局消耗點數＋猜測次數」評級：不超過 {threeStar} 得三星、不超過 {twoStar} 得二星、其餘得一星；猜不中或公布答案為零星。每種氣體只保留最高星級，失敗不會降低已取得的最高星級。</p>
+        <p>只有曾取得三星的氣體，才不會再被隨機抽中；一星、二星或尚未猜中的氣體仍可能再次出現。全部 {total} 種都取得三星後會進入複習模式。</p>
+      </section>
+      <section class="help-section">
+        <h3>化學式輸入</h3>
+        <p>只接受化學式，例如 <code>CO2</code>、<code>CH4</code>、<code>H2</code>；<code>CO₂</code>、<code>CH₄</code> 也可以。大小寫與空格不拘，亦可加 <code>(g)</code>。</p>
+        <p>部分氣體接受其他化學式寫法（例如 <code>OF2</code> 與 <code>F2O</code>）；答對後可在結果卡或圖鑑看到「亦接受」清單。</p>
+        <p>本題庫每個分子式只收錄一種常溫氣態代表，例如 <code>C2H4O</code> 代表環氧乙烷、<code>C2H7N</code> 代表二甲胺；同分異構物不重複收錄，以免同一個化學式對應兩個答案。</p>
+      </section>
+      <section class="help-section">
+        <h3>進度</h3>
+        <p>已猜對的氣體會收錄到圖鑑；所有已挑戰的氣體都會顯示最高星級。進度、星級與目前樣本儲存在這個瀏覽器的 localStorage；清除瀏覽器資料會遺失進度。</p>
+      </section>
+      <section class="help-section">
+        <h3>圖鑑</h3>
+        <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。答對的氣體會顯示 1 至 3 顆星；尚未猜中的已挑戰氣體會顯示「尚未猜中」與零星；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
+        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。</p>
+      </section>
+      <section class="help-section">
+        <h3>觀察</h3>
+        <p>化學檢驗結果只描述可直接觀察的顏色、沉澱、氣泡、煙霧、氣味與燃燒現象，不直接寫出反應生成物的名稱；透過試劑判讀的酸鹼性、氧化性等結果仍會保留。</p>
+      </section>
+      <section class="help-section">
+        <h3>安全</h3>
+        <p class="warning">本遊戲全部是虛擬模擬。現實中切勿嗅聞、點燃或混合未知氣體；不少氣體有毒、腐蝕性或會爆炸。光譜與數值為教學簡化，不可作為真實實驗依據。</p>
+      </section>
+    `
+  },
+  en: {
+    metaTitle: "Guess Gas · Unknown Gas Laboratory",
+    metaDescription: "Guess Gas: use chemical and instrumental tests to deduce the formula of an unknown pure gas.",
+    brandTitle: "Guess Gas",
+    brandSubtitle: "Unknown Gas Laboratory",
+    galleryButtonAria: "Gas gallery",
+    helpButtonAria: "How to play",
+    themeToLightAria: "Switch to light theme",
+    themeToDarkAria: "Switch to dark theme",
+    languageToEnAria: "Switch to English",
+    languageToZhAria: "Switch to Chinese",
+    sampleUnknown: "Unknown pure gas",
+    progressAria: "Solved {solved}/{total}; open the gas gallery",
+    statsAria: "Current run usage",
+    statCost: "Used",
+    statGuesses: "Guesses",
+    statStars: "3★",
+    newSample: "New sample",
+    giveUp: "Reveal answer",
+    logAria: "Experiment log",
+    chemicalButton: "🧪 Chemical tests",
+    instrumentButton: "🔬 Instrumental tests",
+    formulaLabel: "Enter the formula of the unknown gas",
+    formulaPlaceholder: "Enter a formula, e.g. CO₂",
+    identifyButton: "Identify",
+    formulaHelper: "Formulas only; CO2 or CO₂ is accepted, case-insensitive.",
+    formulaHelperEmpty: "No test points left; you can still enter a formula or reveal the answer.",
+    nextButton: "Next sample",
+    closeAria: "Close",
+    closeButton: "Close",
+    noscript: "This game requires JavaScript.",
+    testGroupChemical: "Chemical test",
+    testGroupInstrument: "Instrumental test",
+    testGroupChemicalTitle: "Chemical tests",
+    testGroupInstrumentTitle: "Instrumental tests",
+    testChip: "{group} · {points}",
+    testUsedBadge: "Done",
+    testSearchLabel: "Search tests",
+    testSearchPlaceholder: "Search tests",
+    testsDesc: "Each test costs 1–3 points; select up to {max} now. Remaining points: {left}.",
+    testsEmpty: "No matching tests.",
+    selectionInfo: "Selected {selected}/{max} · This batch: {points}",
+    runTests: "Run tests",
+    introBrief: "BRIEF",
+    introLead: "The sample is in the lab. Use <strong>chemical tests</strong> or <strong>instrumental tests</strong> to gather clues, then enter its formula below.",
+    introLimits: "This run has {testLimit} test points and {guessLimit} guesses; up to {batch} tests can be selected at once. Water solubility, combustion and density cost 2 points each; other chemical tests and other instruments cost 1 point each; the two mass-spectrum tests, two IR tests and dipole moment cost 3 points each. A test cannot be repeated on the same sample.",
+    introStars: "Stars: test points used + guesses ≤ {threeStar} gives 3 stars, ≤ {twoStar} gives 2 stars; a successful identification earns at least 1 star and a miss gives 0. Only gases that have reached 3 stars are excluded from random sampling.",
+    introAllMastered: "All {total} gases are at 3 stars; this sample is in review mode.",
+    guessCorrect: "You submitted <span class=\"guess-formula\">{formula}</span>. <strong>Correct.</strong>",
+    guessWrong: "You submitted <span class=\"guess-formula\">{formula}</span>. This is not the sample. {ending}",
+    guessRemaining: "You have <strong>{left}</strong> guesses left.",
+    guessFinal: "No guesses left; the answer will be revealed.",
+    resultSolved: "✓ Identified",
+    resultFailed: "Correct answer (no guesses left)",
+    resultGaveUp: "Correct answer (revealed)",
+    resultVariants: "Also accepted: {variants}",
+    resultMetaUsed: "Points used this run: {used} / {limit}",
+    resultMetaGuesses: "Guesses: {count} / {limit}",
+    resultMetaSolved: "Solved: {solved} / {total}",
+    resultMetaFailed: "Recorded as not yet guessed",
+    resultMetaCollected: "Added to the gallery",
+    resultStarsAria: "This run: {earned} stars; best: {best} stars",
+    resultStarsCopy: "This run: {earned} stars · Best: {best} stars",
+    resultMolarMass: "Molar mass {mw}",
+    galleryTitle: "Gas gallery",
+    galleryEyebrow: "GALLERY",
+    gallerySummary: "Tried <strong>{tried}</strong>/{total} · Solved <strong>{solved}</strong>/{total} · 3★ <strong>{mastered}</strong>/{total}{suffix}.",
+    galleryAllMasteredSuffix: ", all at 3 stars",
+    galleryNote: "The gallery shows each gas's best star rating; gases at 3 stars are no longer sampled. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryEmpty: "No gas has been tried yet. The first sample will appear here once completed.",
+    gallerySolvedAria: "View {formula} {name}; best: {stars} stars",
+    galleryAttemptedAria: "View {formula} {name}; not yet guessed; best: 0 stars",
+    galleryAttemptedStatus: "Not yet guessed",
+    galleryLockedAria: "Not yet solved",
+    galleryLockedName: "Not yet solved",
+    galleryVariants: " · Also accepted: {variants}",
+    galleryMeta: "{kind} · Molar mass {mw}{variants}",
+    galleryPracticeButton: "🧪 Free practice",
+    galleryPracticeAria: "Practise tests on {formula} {name}",
+    galleryFootStars: "3★ {mastered}/{total}",
+    practiceTitle: "Free practice",
+    practiceEyebrow: "PRACTICE",
+    practiceIntro: "<strong>{formula} {name}</strong>: run any test freely. Completed tests are marked \"Tested\". No points, stars or progress are affected.",
+    practiceSectionChemical: "Chemical tests",
+    practiceSectionInstrument: "Instrumental tests",
+    practiceSectionCount: "{count} tests",
+    practiceRun: "Test",
+    practiceRunAria: "Run {name} on this gas",
+    practiceTested: "Tested",
+    practiceTestedAria: "Tested: {name}",
+    practicePending: "Not tested",
+    practiceFoot: "Free practice mode",
+    practiceBack: "Back to gallery",
+    "sample.progress": "Solved {solved}/{total}",
+    noTestPointsTitle: "No test points left",
+    toastNoPoints: "No test points left. Enter a formula or reveal the answer.",
+    toastMaxSelection: "You can select at most {max} tests at once.",
+    toastNotEnoughPoints: "Not enough test points ({left} left).",
+    toastNoTests: "No tests can be run.",
+    toastTestsDone: "Completed {count} tests ({points} used).",
+    toastTestsDoneEmpty: "Tests completed; no test points left.",
+    toastEmptyFormula: "Enter a formula, e.g. CO2 or CH4.",
+    toastInvalidFormula: "Enter a formula (not a name), e.g. CO2 or CH4.",
+    toastAllMastered: "All {total} gases are at 3 stars!",
+    toastCorrect: "Correct! {stars} stars this run; added to the gallery.",
+    toastFailed: "No guesses left; answer revealed; 0 stars this run.",
+    toastWrong: "Not this sample; {left} guesses left.",
+    confirmGiveUp: "Reveal the answer for this sample? It will not count as solved and will be recorded as not yet guessed.",
+    toastGaveUp: "Answer revealed; 0 stars this run.",
+    confirmNewSample: "Abandon the current sample and start a new one?",
+    toastReviewMode: "All {total} gases are at 3 stars; review mode.",
+    confirmReset: "Clear all solved and tried records, stars and the current sample, and start over?",
+    toastReset: "Progress cleared; new sample started.",
+    helpEyebrow: "HOW TO PLAY",
+    helpTitle: "How to play",
+    helpReset: "Reset progress",
+    helpClose: "Close",
+    helpHtml: `
+      <section class="help-section">
+        <h3>Mission</h3>
+        <p>Each run selects a random pure gas. Use chemical and instrumental tests to gather clues, then enter its formula below. A correct identification increases your Solved count and earns stars based on the points used and guesses made.</p>
+      </section>
+      <section class="help-section">
+        <h3>Limits</h3>
+        <p>Each run has {testLimit} test points and {guessLimit} guesses. Up to {batch} tests can be selected at once; water solubility, combustion and density cost 2 points each, other chemical tests and other instruments cost 1 point each, and the two MS tests, two IR tests and dipole moment cost 3 points each. A test cannot be repeated on the same sample. If you use all guesses or reveal the answer, the sample is not counted as solved; the gallery records it as not yet guessed (0 stars).</p>
+        <p>IR and MS are each split into two tests: IR into functional-group and fingerprint regions, and MS into molecular ion and fragment peaks. Each of these strong instruments costs 3 points.</p>
+        <p>Chemical tests are arranged roughly in junior-secondary, senior-secondary and university order; instrumental tests keep their original order.</p>
+      </section>
+      <section class="help-section">
+        <h3>Stars</h3>
+        <p>A successful identification is rated by test points used + guesses: at most {threeStar} gives 3 stars, at most {twoStar} gives 2 stars, and anything else gives 1 star. A miss or a revealed answer gives 0 stars. Only the best rating for each gas is kept; failing never lowers a previously earned best rating.</p>
+        <p>Only gases that have reached 3 stars are excluded from random sampling; 1-star, 2-star and not-yet-guessed gases may reappear. When all {total} gases have reached 3 stars, the game enters review mode.</p>
+      </section>
+      <section class="help-section">
+        <h3>Formula input</h3>
+        <p>Only formulas are accepted, e.g. <code>CO2</code>, <code>CH4</code>, <code>H2</code>; <code>CO₂</code> and <code>CH₄</code> also work. Case and spaces do not matter, and <code>(g)</code> may be added.</p>
+        <p>Some gases accept alternative formula spellings (e.g. <code>OF2</code> and <code>F2O</code>); after a correct answer, the accepted alternatives are shown on the result card or in the gallery.</p>
+        <p>Each formula has one representative gaseous substance at room temperature: <code>C2H4O</code> is ethylene oxide and <code>C2H7N</code> is dimethylamine, for example. Structural isomers are not duplicated, so one formula never maps to two answers.</p>
+      </section>
+      <section class="help-section">
+        <h3>Progress</h3>
+        <p>Correctly identified gases are collected in the gallery; every tried gas shows its best star rating. Progress, stars and the current sample are stored in this browser's localStorage; clearing browser data erases progress.</p>
+      </section>
+      <section class="help-section">
+        <h3>Gallery</h3>
+        <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. Correctly identified gases show 1 to 3 stars; tried but not yet guessed gases show Not yet guessed and 0 stars; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
+        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested.</p>
+      </section>
+      <section class="help-section">
+        <h3>Observation</h3>
+        <p>Chemical-test results describe directly observable colours, precipitates, bubbles, fumes, odours and combustion behaviour. They do not name reaction products; interpretations from specific reagents, such as acidity, alkalinity and oxidising power, are retained.</p>
+      </section>
+      <section class="help-section">
+        <h3>Safety</h3>
+        <p class="warning">Everything in this game is a virtual simulation. Never sniff, ignite or mix unknown gases in real life; many gases are toxic, corrosive or explosive. Spectra and numerical values are simplified for teaching and must not be used as a guide to real experiments.</p>
+      </section>
+    `
+  }
+};
+
+(function () {
+  "use strict";
+
+  const GASES = GAS_LIBRARY;
+  const STAGE_ORDER = { junior: 0, senior: 1, university: 2 };
+  const TESTS = TEST_DEFS.slice().sort((a, b) => {
+    if (a.group !== b.group) return a.group === "chemical" ? -1 : 1;
+    if (a.group === "instrument") return 0;
+    return (STAGE_ORDER[a.stage] ?? 99) - (STAGE_ORDER[b.stage] ?? 99);
+  });
+  const gasById = new Map(GASES.map((gas) => [gas.id, gas]));
+  const testById = new Map(TESTS.map((test) => [test.id, test]));
+  const STORAGE_KEYS = {
+    progress: "guessgas_v1_progress",
+    active: "guessgas_v1_active",
+    theme: "guessgas_v1_theme",
+    lang: "guessgas_v1_lang"
+  };
+  const VALID_STATUSES = new Set(["active", "solved", "failed", "gaveup"]);
+  const KIND_ORDER = ["元素氣體", "無機氣體", "有機氣體"];
+  const CJK_RE = /[\u3400-\u9fff]/;
+  const SUBSCRIPT_DIGITS = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+  const SUBSCRIPT_TO_DIGIT = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+
+  const state = {
+    progress: { solved: [] },
+    active: null,
+    theme: "dark",
+    lang: "zh"
+  };
+
+  const modal = {
+    mode: null,
+    group: null,
+    max: 0,
+    selected: new Set(),
+    query: "",
+    lastFocus: null,
+    practiceGasId: null,
+    practiceResults: new Map()
+  };
+
+  let toastTimer = 0;
+  const dom = {};
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key, vars) {
+    const lang = state.lang === "en" ? "en" : "zh";
+    let text = UI[lang] && Object.prototype.hasOwnProperty.call(UI[lang], key)
+      ? UI[lang][key]
+      : (UI.zh && Object.prototype.hasOwnProperty.call(UI.zh, key) ? UI.zh[key] : key);
+    if (vars) {
+      for (const [name, value] of Object.entries(vars)) {
+        text = text.split(`{${name}}`).join(String(value));
+      }
+    }
+    return text;
+  }
+
+  function gasName(gas) {
+    if (!gas) return "";
+    return state.lang === "en" && GAS_EN[gas.id] ? GAS_EN[gas.id].name : gas.name;
+  }
+
+  function gasInfo(gas) {
+    if (!gas) return "";
+    return state.lang === "en" && GAS_EN[gas.id] ? GAS_EN[gas.id].info : gas.info;
+  }
+
+  function kindLabel(kind, plural = false) {
+    if (state.lang !== "en") return kind;
+    return (plural ? KIND_EN_PLURAL[kind] : KIND_EN[kind]) || kind;
+  }
+
+  function testName(test) {
+    if (!test) return "";
+    return state.lang === "en" && TEST_EN[test.id] && TEST_EN[test.id].name ? TEST_EN[test.id].name : test.name;
+  }
+
+  function testDesc(test) {
+    if (!test) return "";
+    return state.lang === "en" && TEST_EN[test.id] && TEST_EN[test.id].desc ? TEST_EN[test.id].desc : test.desc;
+  }
+
+  function testDefaultResult(test) {
+    if (!test) return "";
+    return state.lang === "en" && TEST_EN[test.id] && TEST_EN[test.id].defaultResult !== undefined
+      ? TEST_EN[test.id].defaultResult
+      : test.defaultResult;
+  }
+
+  function pointsText(points) {
+    return state.lang === "en" ? `${points} ${points === 1 ? "pt" : "pts"}` : `${points} 點`;
+  }
+
+  function englishNeutral(value) {
+    return String(value)
+      .replace(/、/g, ", ")
+      .replace(/（/g, " (")
+      .replace(/）/g, ")")
+      .replace(/；/g, "; ")
+      .replace(/：/g, ": ")
+      .replace(/，/g, ", ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function translateMSResult(value) {
+    const out = String(value)
+      .replace(/（([^）]*) 同位素；([^）]*) 為主）/g, "($1 isotopes; $2 major)")
+      .replace(/（([^）]*) 同位素）/g, "($1 isotopes)")
+      .replace(/；同位素高峰 /g, "; isotope peaks ")
+      .replace(/；同位素 /g, "; isotopes ");
+    return englishNeutral(out.replace(/\(/g, " ("));
+  }
+
+  function testCost(test) {
+    const cost = Number(test && test.cost);
+    return Number.isFinite(cost) && cost > 0 ? cost : 1;
+  }
+
+  function usedTestPoints() {
+    if (!state.active) return 0;
+    return state.active.testIds.reduce((total, id) => {
+      const test = testById.get(id);
+      return total + (test ? testCost(test) : 1);
+    }, 0);
+  }
+
+  function testPointsLeft() {
+    return Math.max(0, TEST_LIMIT - usedTestPoints());
+  }
+
+  function selectedTestPoints() {
+    let total = 0;
+    for (const id of modal.selected) {
+      const test = testById.get(id);
+      if (test) total += testCost(test);
+    }
+    return total;
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[ch]);
+  }
+
+  function formatFormula(formula) {
+    return String(formula).replace(/[0-9]/g, (digit) => SUBSCRIPT_DIGITS[digit] || digit);
+  }
+
+  function normalizeFormula(value) {
+    let out = String(value)
+      .normalize("NFKC")
+      .replace(/[₀-₉]/g, (ch) => SUBSCRIPT_TO_DIGIT[ch] || ch)
+      .replace(/\s+/g, "")
+      .toLowerCase();
+    out = out.replace(/\((?:g|gas)\)$/, "");
+    return out;
+  }
+
+  function isFormulaLike(normalized) {
+    return /^[a-z0-9()]+$/.test(normalized) && /[a-z]/.test(normalized);
+  }
+
+  function getTestResult(gas, test) {
+    if (!gas || !test) return "—";
+    if (test.id === "density") {
+      const value = (gas.mw / 28.97).toFixed(1);
+      return state.lang === "en"
+        ? `approx. ${value} (air = 1.00)`
+        : `約 ${value}（空氣 = 1.00）`;
+    }
+    const hasCustom = Object.prototype.hasOwnProperty.call(gas.tests, test.id);
+    if (state.lang !== "en") {
+      if (hasCustom) return gas.tests[test.id];
+      return test.defaultResult !== null && test.defaultResult !== undefined ? test.defaultResult : "—";
+    }
+    if (!hasCustom) {
+      const fallback = testDefaultResult(test);
+      return fallback !== null && fallback !== undefined ? fallback : "—";
+    }
+    const value = gas.tests[test.id];
+    if (!CJK_RE.test(value)) return englishNeutral(value);
+    if (Object.prototype.hasOwnProperty.call(RESULT_EN, value)) return RESULT_EN[value];
+    if (/^碎片\s/.test(value)) return "fragments " + englishNeutral(value.replace(/^碎片\s*/, ""));
+    if (/^約 [\d.]+ D$/.test(value)) return value.replace(/^約 /, "approx. ");
+    if (/^M⁺ m\/z /.test(value)) return translateMSResult(value);
+    return value;
+  }
+
+  function testLabel(group) {
+    return group === "chemical" ? t("testGroupChemicalTitle") : t("testGroupInstrumentTitle");
+  }
+
+  function acceptedVariants(gas) {
+    return Array.from(
+      new Set(
+        gas.accept
+          .map((formula) => formatFormula(formula))
+          .filter((formula) => normalizeFormula(formula) !== normalizeFormula(gas.formula))
+      )
+    );
+  }
+
+  function readStorage(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      // The game still works without persistence.
+    }
+  }
+
+  function cacheDom() {
+    dom.progressChip = $("progressChip");
+    dom.samplePanel = document.querySelector(".sample-panel");
+    dom.sampleTitle = $("sampleTitle");
+    dom.testCount = $("testCount");
+    dom.guessCount = $("guessCount");
+    dom.starCount = $("starCount");
+    dom.sampleLinks = $("sampleLinks");
+    dom.btnNewSample = $("btnNewSample");
+    dom.btnGiveUp = $("btnGiveUp");
+    dom.log = $("log");
+    dom.composer = $("composer");
+    dom.btnChemical = $("btnChemical");
+    dom.btnInstrument = $("btnInstrument");
+    dom.guessForm = $("guessForm");
+    dom.formulaInput = $("formulaInput");
+    dom.formulaHelper = $("formulaHelper");
+    dom.nextBar = $("nextBar");
+    dom.btnNext = $("btnNext");
+    dom.btnGallery = $("btnGallery");
+    dom.btnHelp = $("btnHelp");
+    dom.btnTheme = $("btnTheme");
+    dom.btnLang = $("btnLang");
+    dom.modalBackdrop = $("modalBackdrop");
+    dom.modal = dom.modalBackdrop.querySelector(".modal");
+    dom.modalEyebrow = $("modalEyebrow");
+    dom.modalTitle = $("modalTitle");
+    dom.modalClose = $("modalClose");
+    dom.modalBody = $("modalBody");
+    dom.modalFoot = $("modalFoot");
+    dom.toast = $("toast");
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = state.theme;
+    if (dom.btnTheme) {
+      dom.btnTheme.textContent = state.theme === "light" ? "☾" : "☀";
+      dom.btnTheme.setAttribute(
+        "aria-label",
+        t(state.theme === "light" ? "themeToDarkAria" : "themeToLightAria")
+      );
+      dom.btnTheme.title = dom.btnTheme.getAttribute("aria-label");
+    }
+  }
+
+  function loadTheme() {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEYS.theme);
+    } catch (error) {
+      saved = null;
+    }
+    state.theme = saved === "light" ? "light" : "dark";
+    applyTheme();
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+    } catch (error) {
+      // Ignore unavailable storage.
+    }
+    applyTheme();
+  }
+
+  function loadLanguage() {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEYS.lang);
+    } catch (error) {
+      saved = null;
+    }
+    state.lang = saved === "en" ? "en" : "zh";
+  }
+
+  function saveLanguage() {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+    } catch (error) {
+      // Language selection still works without persistence.
+    }
+  }
+
+  function applyStaticLanguage() {
+    document.documentElement.lang = state.lang === "en" ? "en" : "zh-Hant";
+    document.title = t("metaTitle");
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t("metaDescription"));
+    for (const el of document.querySelectorAll("[data-i18n]")) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    }
+    for (const el of document.querySelectorAll("[data-i18n-aria]")) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    }
+    for (const el of document.querySelectorAll("[data-i18n-placeholder]")) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+    }
+    if (dom.btnLang) {
+      const targetLabel = state.lang === "en" ? "中文" : "EN";
+      const ariaKey = state.lang === "en" ? "languageToZhAria" : "languageToEnAria";
+      dom.btnLang.textContent = targetLabel;
+      dom.btnLang.setAttribute("aria-label", t(ariaKey));
+      dom.btnLang.title = t(ariaKey);
+    }
+    applyTheme();
+  }
+
+  function toggleLanguage() {
+    state.lang = state.lang === "en" ? "zh" : "en";
+    saveLanguage();
+    applyStaticLanguage();
+    if (modal.mode) closeModal();
+    renderAll();
+  }
+
+  function loadProgress() {
+    const raw = readStorage(STORAGE_KEYS.progress, null);
+    const solved = [];
+    const tried = [];
+    if (raw && Array.isArray(raw.solved)) {
+      for (const gasId of raw.solved) {
+        if (gasById.has(gasId) && !solved.includes(gasId)) solved.push(gasId);
+      }
+    }
+    if (raw && Array.isArray(raw.tried)) {
+      for (const gasId of raw.tried) {
+        if (gasById.has(gasId) && !tried.includes(gasId)) tried.push(gasId);
+      }
+    }
+    for (const gasId of solved) {
+      if (!tried.includes(gasId)) tried.push(gasId);
+    }
+    const rawStars = raw && raw.stars && typeof raw.stars === "object" ? raw.stars : {};
+    const stars = {};
+    for (const gasId of solved) {
+      const value = rawStars[gasId];
+      stars[gasId] = Number.isInteger(value) && value >= 1 && value <= 3 ? value : 1;
+    }
+    state.progress = { solved, tried, stars };
+    writeStorage(STORAGE_KEYS.progress, state.progress);
+  }
+
+  function saveProgress() {
+    writeStorage(STORAGE_KEYS.progress, {
+      solved: state.progress.solved,
+      tried: state.progress.tried,
+      stars: state.progress.stars
+    });
+  }
+
+  function saveActive() {
+    if (state.active) writeStorage(STORAGE_KEYS.active, state.active);
+  }
+
+  function getActiveGas() {
+    return state.active ? gasById.get(state.active.gasId) : null;
+  }
+
+  function countGuesses() {
+    if (!state.active) return 0;
+    return state.active.events.filter((event) => event.type === "guess").length;
+  }
+
+  function getBestStars(gasId) {
+    const value = state.progress.stars ? state.progress.stars[gasId] : 0;
+    return Number.isInteger(value) ? value : 0;
+  }
+
+  function masteredCount() {
+    return GASES.filter((gas) => getBestStars(gas.id) === 3).length;
+  }
+
+  function isAllMastered() {
+    return masteredCount() === GASES.length;
+  }
+
+  function starString(count) {
+    const stars = Math.max(0, Math.min(3, Number(count) || 0));
+    return "★".repeat(stars) + "☆".repeat(3 - stars);
+  }
+
+  function currentRunStars() {
+    if (!state.active || state.active.status !== "solved") return 0;
+    const total = usedTestPoints() + countGuesses();
+    if (total <= THREE_STAR_LIMIT) return 3;
+    if (total <= TWO_STAR_LIMIT) return 2;
+    return 1;
+  }
+
+  function recordAttempt(gasId) {
+    if (!gasById.has(gasId)) return;
+    if (!state.progress.tried.includes(gasId)) {
+      state.progress.tried.push(gasId);
+      saveProgress();
+    }
+  }
+
+  function recordSolved(gas, earnedStars) {
+    if (!state.progress.tried.includes(gas.id)) state.progress.tried.push(gas.id);
+    if (!state.progress.solved.includes(gas.id)) state.progress.solved.push(gas.id);
+    if (earnedStars > getBestStars(gas.id)) {
+      state.progress.stars[gas.id] = earnedStars;
+    }
+    saveProgress();
+  }
+
+  function loadActive() {
+    const raw = readStorage(STORAGE_KEYS.active, null);
+    if (!raw || !gasById.has(raw.gasId) || !VALID_STATUSES.has(raw.status)) return false;
+
+    const events = [];
+    const seenTests = new Set();
+    const rawEvents = Array.isArray(raw.events) ? raw.events : [];
+    let testPoints = 0;
+    let guessCount = 0;
+
+    for (const event of rawEvents) {
+      if (!event || typeof event !== "object") continue;
+      if (event.type === "test" && testById.has(event.id) && !seenTests.has(event.id)) {
+        const cost = testCost(testById.get(event.id));
+        if (testPoints + cost <= TEST_LIMIT) {
+          events.push({ type: "test", id: event.id });
+          seenTests.add(event.id);
+          testPoints += cost;
+        }
+      } else if (event.type === "guess" && typeof event.text === "string" && guessCount < GUESS_LIMIT) {
+        guessCount += 1;
+        const entry = {
+          type: "guess",
+          text: event.text,
+          correct: Boolean(event.correct)
+        };
+        if (typeof event.left === "number" && Number.isFinite(event.left)) {
+          entry.left = event.left;
+        } else if (!entry.correct) {
+          entry.left = GUESS_LIMIT - guessCount;
+        }
+        events.push(entry);
+      }
+    }
+
+    let status = raw.status;
+    if (status === "active" && guessCount >= GUESS_LIMIT) status = "failed";
+
+    state.active = {
+      gasId: raw.gasId,
+      testIds: events.filter((event) => event.type === "test").map((event) => event.id),
+      events,
+      status
+    };
+
+    if (status === "solved") {
+      recordSolved(gasById.get(raw.gasId), currentRunStars());
+    } else if (status === "failed" || status === "gaveup") {
+      recordAttempt(raw.gasId);
+    }
+    saveActive();
+    return true;
+  }
+
+  function chooseNewGas(excludeId) {
+    let pool = GASES.filter((gas) => getBestStars(gas.id) < 3);
+    if (pool.length === 0) pool = GASES.slice();
+    if (pool.length > 1 && excludeId) {
+      const withoutCurrent = pool.filter((gas) => gas.id !== excludeId);
+      if (withoutCurrent.length > 0) pool = withoutCurrent;
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function createSample(excludeId) {
+    const gas = chooseNewGas(excludeId);
+    state.active = {
+      gasId: gas.id,
+      testIds: [],
+      events: [],
+      status: "active"
+    };
+    saveActive();
+    if (dom.formulaInput) dom.formulaInput.value = "";
+  }
+
+  function scrollLogToBottom() {
+    if (!dom.log) return;
+    dom.log.scrollTop = dom.log.scrollHeight;
+  }
+
+  function buildIntroHtml() {
+    if (!state.active || state.active.status !== "active") return "";
+    const allMasteredNote = isAllMastered()
+      ? `<p>${t("introAllMastered", { total: GASES.length })}</p>`
+      : "";
+    return `
+      <section class="intro-card">
+        <span class="intro-tag">${t("introBrief")}</span>
+        <p>${t("introLead")}</p>
+        <p>${t("introLimits", { testLimit: TEST_LIMIT, guessLimit: GUESS_LIMIT, batch: MAX_TESTS_PER_BATCH })}</p>
+        <p>${t("introStars", { threeStar: THREE_STAR_LIMIT, twoStar: TWO_STAR_LIMIT })}</p>
+        ${allMasteredNote}
+      </section>
+    `;
+  }
+
+  function buildTestCardHtml(test, gas) {
+    const groupLabel = t(test.group === "chemical" ? "testGroupChemical" : "testGroupInstrument");
+    const groupClass = test.group === "chemical" ? "" : " instrument";
+    const cardClass = test.group === "instrument" ? " instrument-card" : "";
+    return `
+      <article class="card test-card${cardClass}">
+        <div class="card-head">
+          <span class="chip${groupClass}">${t("testChip", { group: groupLabel, points: pointsText(testCost(test)) })}</span>
+          <span class="card-title">${testName(test)}</span>
+        </div>
+        <p class="card-desc">${testDesc(test)}</p>
+        <p class="test-result">${getTestResult(gas, test)}</p>
+      </article>
+    `;
+  }
+
+  function buildGuessCardHtml(event) {
+    const text = escapeHtml(event.text);
+    if (event.correct) {
+      return `
+        <div class="guess-card correct">
+          <span class="guess-mark" aria-hidden="true">✓</span>
+          <p class="guess-text">${t("guessCorrect", { formula: text })}</p>
+        </div>
+      `;
+    }
+    const ending = event.left > 0
+      ? t("guessRemaining", { left: event.left })
+      : t("guessFinal");
+    return `
+      <div class="guess-card wrong">
+        <span class="guess-mark" aria-hidden="true">✕</span>
+        <p class="guess-text">${t("guessWrong", { formula: text, ending })}</p>
+      </div>
+    `;
+  }
+
+  function buildResultCardHtml(gas) {
+    const status = state.active.status;
+    const solved = status === "solved";
+    const statusClass = solved ? "" : " " + status;
+    const kicker = solved
+      ? t("resultSolved")
+      : status === "failed"
+        ? t("resultFailed")
+        : t("resultGaveUp");
+    const variants = acceptedVariants(gas);
+    const variantTag = variants.length
+      ? `<span class="result-tag">${t("resultVariants", { variants: variants.join(state.lang === "en" ? ", " : "、") })}</span>`
+      : "";
+    const earnedStars = currentRunStars();
+    const best = getBestStars(gas.id);
+    const meta = [
+      t("resultMetaUsed", { used: usedTestPoints(), limit: TEST_LIMIT }),
+      t("resultMetaGuesses", { count: countGuesses(), limit: GUESS_LIMIT }),
+      t("resultMetaSolved", { solved: state.progress.solved.length, total: GASES.length })
+    ];
+    if (!solved) meta.push(t("resultMetaFailed"));
+    if (solved) meta.push(t("resultMetaCollected"));
+    return `
+      <article class="result-card${statusClass}">
+        <div class="result-kicker">${kicker}</div>
+        <div class="result-main">
+          <span class="result-formula">${formatFormula(gas.formula)}</span>
+          <h3 class="result-name">${gasName(gas)}</h3>
+        </div>
+        <div class="result-stars" aria-label="${t("resultStarsAria", { earned: earnedStars, best })}">
+          <span class="result-stars-glyphs" aria-hidden="true">${starString(earnedStars)}</span>
+          <span class="result-stars-copy">${t("resultStarsCopy", { earned: earnedStars, best })}</span>
+        </div>
+        <div class="result-tags">
+          <span class="result-tag">${kindLabel(gas.kind)}</span>
+          <span class="result-tag">${t("resultMolarMass", { mw: gas.mw.toFixed(2) })}</span>
+          ${variantTag}
+        </div>
+        <p class="result-info">${gasInfo(gas)}</p>
+        <div class="result-meta">${meta.join(" · ")}</div>
+      </article>
+    `;
+  }
+
+  function renderLog() {
+    const gas = getActiveGas();
+    let html = buildIntroHtml();
+    for (const event of state.active.events) {
+      if (event.type === "test") {
+        const test = testById.get(event.id);
+        if (test) html += buildTestCardHtml(test, gas);
+      } else if (event.type === "guess") {
+        html += buildGuessCardHtml(event);
+      }
+    }
+    if (state.active.status !== "active") {
+      html += buildResultCardHtml(gas);
+    }
+    dom.log.innerHTML = html;
+  }
+
+  function renderSamplePanel() {
+    const gas = getActiveGas();
+    const status = state.active.status;
+    const isActive = status === "active";
+    dom.samplePanel.classList.toggle("ended", !isActive);
+    dom.sampleTitle.textContent = isActive
+      ? t("sampleUnknown")
+      : `${formatFormula(gas.formula)} · ${gasName(gas)}`;
+    dom.progressChip.textContent = t("sample.progress", { solved: state.progress.solved.length, total: GASES.length });
+    dom.progressChip.setAttribute(
+      "aria-label",
+      t("progressAria", { solved: state.progress.solved.length, total: GASES.length })
+    );
+    dom.testCount.textContent = `${usedTestPoints()} / ${TEST_LIMIT}`;
+    dom.guessCount.textContent = `${countGuesses()} / ${GUESS_LIMIT}`;
+    dom.starCount.textContent = `${masteredCount()} / ${GASES.length}`;
+    dom.sampleLinks.hidden = !isActive;
+  }
+
+  function renderControls() {
+    const status = state.active.status;
+    const isActive = status === "active";
+    const pointsLeft = testPointsLeft();
+
+    dom.composer.hidden = !isActive;
+    dom.nextBar.hidden = isActive;
+    dom.btnChemical.disabled = !isActive || pointsLeft <= 0;
+    dom.btnInstrument.disabled = !isActive || pointsLeft <= 0;
+    dom.btnChemical.title = pointsLeft <= 0 ? t("noTestPointsTitle") : "";
+    dom.btnInstrument.title = pointsLeft <= 0 ? t("noTestPointsTitle") : "";
+    dom.formulaHelper.textContent = pointsLeft > 0
+      ? t("formulaHelper")
+      : t("formulaHelperEmpty");
+    if (isActive && dom.formulaInput === document.activeElement) {
+      dom.formulaInput.focus();
+    }
+  }
+
+  function renderAll() {
+    const gas = getActiveGas();
+    if (!gas) return;
+    renderSamplePanel();
+    renderLog();
+    renderControls();
+    scrollLogToBottom();
+  }
+
+  function toast(message, duration = 2200) {
+    if (!dom.toast) return;
+    window.clearTimeout(toastTimer);
+    dom.toast.textContent = message;
+    dom.toast.hidden = false;
+    dom.toast.classList.remove("show");
+    void dom.toast.offsetWidth;
+    dom.toast.classList.add("show");
+    toastTimer = window.setTimeout(() => {
+      dom.toast.classList.remove("show");
+      dom.toast.hidden = true;
+    }, duration);
+  }
+
+  function openModal(mode) {
+    modal.mode = mode;
+    modal.lastFocus = document.activeElement;
+    dom.modalBackdrop.hidden = false;
+    dom.modalBody.scrollTop = 0;
+    document.body.classList.add("modal-open");
+    const target = dom.modalClose;
+    if (target) window.setTimeout(() => target.focus(), 0);
+  }
+
+  function closeModal() {
+    if (!modal.mode) return;
+    dom.modalBackdrop.hidden = true;
+    document.body.classList.remove("modal-open");
+    modal.mode = null;
+    modal.group = null;
+    modal.max = 0;
+    modal.selected.clear();
+    modal.query = "";
+    modal.practiceGasId = null;
+    modal.practiceResults = new Map();
+    dom.modalBody.innerHTML = "";
+    dom.modalFoot.innerHTML = "";
+    const previous = modal.lastFocus;
+    modal.lastFocus = null;
+    if (previous && typeof previous.focus === "function" && previous.isConnected) {
+      window.setTimeout(() => previous.focus(), 0);
+    }
+  }
+
+  function currentTestGroup() {
+    return TESTS.filter((test) => test.group === modal.group);
+  }
+
+  function filteredTestGroup() {
+    const query = modal.query;
+    return currentTestGroup().filter((test) => {
+      if (!query) return true;
+      return (
+        testName(test).toLowerCase().includes(query) ||
+        testDesc(test).toLowerCase().includes(query) ||
+        test.name.toLowerCase().includes(query) ||
+        test.desc.toLowerCase().includes(query) ||
+        test.id.toLowerCase().includes(query)
+      );
+    });
+  }
+
+  function renderTestList() {
+    if (modal.mode !== "tests") return;
+    const list = document.getElementById("testList");
+    if (!list) return;
+    const tests = filteredTestGroup();
+    if (tests.length === 0) {
+      list.innerHTML = `<p class="empty-tests">${t("testsEmpty")}</p>`;
+      return;
+    }
+    list.innerHTML = tests.map((test) => {
+      const used = state.active.testIds.includes(test.id);
+      const selected = modal.selected.has(test.id);
+      const badge = used
+        ? `<span class="used-badge">${t("testUsedBadge")}</span>`
+        : `<span class="cost-badge">${pointsText(testCost(test))}</span>`;
+      const pressed = selected ? "true" : "false";
+      return `
+        <button type="button" class="test-option" data-test-id="${test.id}" aria-pressed="${pressed}" ${used ? "disabled" : ""}>
+          <span class="test-tick" aria-hidden="true">${selected ? "✓" : ""}</span>
+          <span class="test-option-copy">
+            <span class="test-option-name">${testName(test)}</span>
+            <span class="test-option-desc">${testDesc(test)}</span>
+          </span>
+          ${badge}
+        </button>
+      `;
+    }).join("");
+  }
+
+  function updateTestFoot() {
+    const info = document.getElementById("selectionInfo");
+    const runButton = document.querySelector("[data-action='run-tests']");
+    if (info) {
+      info.textContent = t("selectionInfo", {
+        selected: modal.selected.size,
+        max: modal.max,
+        points: pointsText(selectedTestPoints())
+      });
+    }
+    if (runButton) runButton.disabled = modal.selected.size === 0 || selectedTestPoints() > testPointsLeft();
+  }
+
+  function openTestModal(group) {
+    if (!state.active || state.active.status !== "active") return;
+    const pointsLeft = testPointsLeft();
+    if (pointsLeft <= 0) {
+      toast(t("toastNoPoints"));
+      return;
+    }
+    modal.group = group;
+    modal.max = Math.min(MAX_TESTS_PER_BATCH, pointsLeft);
+    modal.selected = new Set();
+    modal.query = "";
+    dom.modalEyebrow.textContent = "TESTS";
+    dom.modalTitle.textContent = testLabel(group);
+    dom.modalBody.innerHTML = `
+      <p class="card-desc">${t("testsDesc", { max: modal.max, left: pointsLeft })}</p>
+      <div class="search-wrap">
+        <label class="sr-only" for="testSearch">${t("testSearchLabel")}</label>
+        <input id="testSearch" class="search-input" type="search" placeholder="${t("testSearchPlaceholder")}" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="test-list" id="testList"></div>
+    `;
+    dom.modalFoot.innerHTML = `
+      <span class="modal-foot-info" id="selectionInfo">${t("selectionInfo", { selected: 0, max: modal.max, points: pointsText(0) })}</span>
+      <button type="button" class="primary-btn" data-action="run-tests" disabled>${t("runTests")}</button>
+    `;
+    modal.mode = "tests";
+    renderTestList();
+    updateTestFoot();
+    openModal("tests");
+  }
+
+  function openHelpModal() {
+    dom.modalEyebrow.textContent = t("helpEyebrow");
+    dom.modalTitle.textContent = t("helpTitle");
+    dom.modalBody.innerHTML = t("helpHtml", {
+      testLimit: TEST_LIMIT,
+      guessLimit: GUESS_LIMIT,
+      batch: MAX_TESTS_PER_BATCH,
+      threeStar: THREE_STAR_LIMIT,
+      twoStar: TWO_STAR_LIMIT,
+      total: GASES.length
+    });
+    dom.modalFoot.innerHTML = `
+      <button type="button" class="ghost-btn" data-action="reset-progress">${t("helpReset")}</button>
+      <button type="button" class="primary-btn" data-action="close">${t("helpClose")}</button>
+    `;
+    openModal("help");
+  }
+
+  function galleryGroupKinds() {
+    const present = new Set(GASES.map((gas) => gas.kind));
+    const ordered = KIND_ORDER.filter((kind) => present.has(kind));
+    for (const kind of present) {
+      if (!ordered.includes(kind)) ordered.push(kind);
+    }
+    const solvedSet = new Set(state.progress.solved);
+    const counts = new Map();
+    for (const gas of GASES) {
+      if (solvedSet.has(gas.id)) counts.set(gas.kind, (counts.get(gas.kind) || 0) + 1);
+    }
+    return ordered.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0));
+  }
+
+  function buildGalleryHtml() {
+    const solvedSet = new Set(state.progress.solved);
+    const triedSet = new Set(state.progress.tried);
+    const total = GASES.length;
+    const mastered = masteredCount();
+    const allMastered = mastered === total;
+    const summary = t("gallerySummary", {
+      tried: triedSet.size,
+      solved: solvedSet.size,
+      mastered,
+      total,
+      suffix: allMastered ? t("galleryAllMasteredSuffix") : ""
+    });
+    let html = `<p class="gallery-summary">${summary}</p>`;
+    html += `<p class="gallery-note">${t("galleryNote")}</p>`;
+    if (triedSet.size === 0) {
+      html += `<p class="gallery-empty">${t("galleryEmpty")}</p>`;
+    }
+    for (const kind of galleryGroupKinds()) {
+      const gases = GASES
+        .filter((gas) => gas.kind === kind)
+        .sort((a, b) => {
+          const rank = (gas) => solvedSet.has(gas.id) ? 2 : triedSet.has(gas.id) ? 1 : 0;
+          const rankDiff = rank(b) - rank(a);
+          if (rankDiff !== 0) return rankDiff;
+          if (rank(a) === 2) return getBestStars(b.id) - getBestStars(a.id);
+          return 0;
+        });
+      const solvedHere = gases.filter((gas) => solvedSet.has(gas.id)).length;
+      html += `
+        <section class="gallery-section">
+          <h3 class="gallery-heading">${kindLabel(kind, true)}<span>${solvedHere}／${gases.length}</span></h3>
+          <div class="gallery-grid">
+      `;
+      for (const gas of gases) {
+        const variants = acceptedVariants(gas);
+        const variantText = variants.length
+          ? t("galleryVariants", { variants: variants.join(state.lang === "en" ? ", " : "、") })
+          : "";
+        const meta = t("galleryMeta", {
+          kind: kindLabel(gas.kind),
+          mw: gas.mw.toFixed(2),
+          variants: variantText
+        });
+        if (solvedSet.has(gas.id)) {
+          const stars = getBestStars(gas.id);
+          const masteredClass = stars === 3 ? " mastered" : "";
+          html += `
+            <div class="gallery-entry">
+              <button type="button" class="gallery-card solved${masteredClass}" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("gallerySolvedAria", { formula: formatFormula(gas.formula), name: gasName(gas), stars })}">
+                <span class="gallery-formula">${formatFormula(gas.formula)}</span>
+                <span class="gallery-name">${gasName(gas)}</span>
+                <span class="gallery-stars" aria-hidden="true">${starString(stars)}</span>
+              </button>
+              <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
+                <p class="gallery-info">${gasInfo(gas)}</p>
+                <p class="gallery-meta">${meta}</p>
+                <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
+              </div>
+            </div>
+          `;
+        } else if (triedSet.has(gas.id)) {
+          html += `
+            <div class="gallery-entry">
+              <button type="button" class="gallery-card attempted" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("galleryAttemptedAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">
+                <span class="gallery-formula">${formatFormula(gas.formula)}</span>
+                <span class="gallery-name">${gasName(gas)}</span>
+                <span class="gallery-status">${t("galleryAttemptedStatus")}</span>
+                <span class="gallery-stars" aria-hidden="true">${starString(0)}</span>
+              </button>
+              <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
+                <p class="gallery-info">${gasInfo(gas)}</p>
+                <p class="gallery-meta">${meta}</p>
+                <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="gallery-entry">
+              <div class="gallery-card locked" aria-label="${t("galleryLockedAria")}">
+                <span class="gallery-lock" aria-hidden="true">?</span>
+                <span class="gallery-name">${t("galleryLockedName")}</span>
+              </div>
+            </div>
+          `;
+        }
+      }
+      html += `</div></section>`;
+    }
+    return html;
+  }
+
+  function openGallery() {
+    if (!state.active) return;
+    modal.group = null;
+    modal.max = 0;
+    modal.selected = new Set();
+    modal.query = "";
+    modal.practiceGasId = null;
+    modal.practiceResults = new Map();
+    dom.modalEyebrow.textContent = t("galleryEyebrow");
+    dom.modalTitle.textContent = t("galleryTitle");
+    dom.modalBody.innerHTML = buildGalleryHtml();
+    dom.modalFoot.innerHTML = `
+      <span class="modal-foot-info">${t("galleryFootStars", { mastered: masteredCount(), total: GASES.length })}</span>
+      <button type="button" class="primary-btn" data-action="close">${t("closeButton")}</button>
+    `;
+    modal.mode = "gallery";
+    openModal("gallery");
+  }
+
+  function toggleGalleryEntry(card) {
+    const entry = card.closest ? card.closest(".gallery-entry") : null;
+    if (!entry) return;
+    const detail = entry.querySelector(".gallery-detail");
+    if (!detail) return;
+    const wasOpen = card.getAttribute("aria-expanded") === "true";
+    card.setAttribute("aria-expanded", wasOpen ? "false" : "true");
+    detail.hidden = wasOpen;
+    entry.classList.toggle("expanded", !wasOpen);
+  }
+
+  function buildPracticeGroupsHtml() {
+    return [
+      { group: "chemical", label: t("practiceSectionChemical") },
+      { group: "instrument", label: t("practiceSectionInstrument") }
+    ].map((section) => {
+      const tests = TESTS.filter((test) => test.group === section.group);
+      const rows = tests.map((test) => `
+        <div class="practice-test">
+          <div class="practice-test-head">
+            <div class="practice-test-copy">
+              <span class="test-option-name">${testName(test)}</span>
+              <span class="test-option-desc">${testDesc(test)}</span>
+            </div>
+            <button type="button" class="ghost-btn practice-run-btn" data-practice-test="${test.id}" aria-label="${t("practiceRunAria", { name: testName(test) })}">${t("practiceRun")}</button>
+          </div>
+          <p class="practice-result pending" data-practice-result="${test.id}">${t("practicePending")}</p>
+        </div>
+      `).join("");
+      return `
+        <section class="practice-section">
+          <h3 class="practice-heading">${section.label}<span>${t("practiceSectionCount", { count: tests.length })}</span></h3>
+          ${rows}
+        </section>
+      `;
+    }).join("");
+  }
+
+  function openPractice(gasId) {
+    const gas = gasById.get(gasId);
+    if (!gas) return;
+    modal.group = null;
+    modal.max = 0;
+    modal.selected = new Set();
+    modal.query = "";
+    modal.practiceGasId = gas.id;
+    modal.practiceResults = new Map();
+    dom.modalEyebrow.textContent = t("practiceEyebrow");
+    dom.modalTitle.textContent = t("practiceTitle");
+    dom.modalBody.innerHTML = `
+      <p class="practice-intro">${t("practiceIntro", { formula: formatFormula(gas.formula), name: gasName(gas) })}</p>
+      ${buildPracticeGroupsHtml()}
+    `;
+    dom.modalFoot.innerHTML = `
+      <span class="modal-foot-info">${t("practiceFoot")}</span>
+      <button type="button" class="ghost-btn" data-action="open-gallery">${t("practiceBack")}</button>
+    `;
+    modal.mode = "practice";
+    openModal("practice");
+  }
+
+  function runPracticeTest(testId) {
+    if (modal.mode !== "practice" || !testById.has(testId)) return;
+    const gas = gasById.get(modal.practiceGasId);
+    if (!gas) return;
+    const test = testById.get(testId);
+    modal.practiceResults.set(testId, getTestResult(gas, test));
+    const button = dom.modalBody.querySelector(`[data-practice-test="${testId}"]`);
+    if (!button) return;
+    const row = button.closest(".practice-test");
+    const result = row ? row.querySelector(".practice-result") : null;
+    if (result) {
+      result.textContent = modal.practiceResults.get(testId);
+      result.classList.remove("pending");
+    }
+    button.textContent = t("practiceTested");
+    button.disabled = true;
+    button.setAttribute("aria-label", t("practiceTestedAria", { name: testName(test) }));
+  }
+
+  function toggleTestSelection(testId) {
+    if (modal.mode !== "tests" || !testById.has(testId)) return;
+    if (state.active.testIds.includes(testId)) return;
+    const option = dom.modalBody.querySelector(`[data-test-id="${testId}"]`);
+    if (!option || option.disabled) return;
+
+    if (modal.selected.has(testId)) {
+      modal.selected.delete(testId);
+    } else {
+      if (modal.selected.size >= modal.max) {
+        toast(t("toastMaxSelection", { max: modal.max }));
+        return;
+      }
+      const cost = testCost(testById.get(testId));
+      if (selectedTestPoints() + cost > testPointsLeft()) {
+        toast(t("toastNotEnoughPoints", { left: testPointsLeft() }));
+        return;
+      }
+      modal.selected.add(testId);
+    }
+
+    const pressed = modal.selected.has(testId);
+    option.setAttribute("aria-pressed", pressed ? "true" : "false");
+    const tick = option.querySelector(".test-tick");
+    if (tick) tick.textContent = pressed ? "✓" : "";
+    updateTestFoot();
+  }
+
+  function runTests(ids) {
+    if (!state.active || state.active.status !== "active") return;
+    const pointsLeft = testPointsLeft();
+    const unique = [];
+    for (const id of ids) {
+      if (unique.includes(id) || state.active.testIds.includes(id) || !testById.has(id)) continue;
+      unique.push(id);
+    }
+    const chosen = [];
+    let points = 0;
+    for (const id of unique) {
+      if (chosen.length >= MAX_TESTS_PER_BATCH) break;
+      const cost = testCost(testById.get(id));
+      if (points + cost > pointsLeft) continue;
+      chosen.push(id);
+      points += cost;
+    }
+    if (chosen.length === 0) {
+      toast(t("toastNoTests"));
+      return;
+    }
+
+    for (const id of chosen) {
+      state.active.testIds.push(id);
+      state.active.events.push({ type: "test", id });
+    }
+    saveActive();
+    renderAll();
+    const remaining = testPointsLeft();
+    toast(remaining > 0
+      ? t("toastTestsDone", { count: chosen.length, points: pointsText(points) })
+      : t("toastTestsDoneEmpty"));
+  }
+
+  function startSelectedTests() {
+    if (modal.mode !== "tests") return;
+    const ids = Array.from(modal.selected);
+    if (ids.length === 0) return;
+    if (selectedTestPoints() > testPointsLeft()) {
+      toast(t("toastNotEnoughPoints", { left: testPointsLeft() }));
+      return;
+    }
+    closeModal();
+    runTests(ids);
+  }
+
+  function handleGuessSubmit(event) {
+    event.preventDefault();
+    if (!state.active || state.active.status !== "active") return;
+    const raw = dom.formulaInput.value.trim();
+    if (!raw) {
+      toast(t("toastEmptyFormula"));
+      dom.formulaInput.focus();
+      return;
+    }
+    const normalized = normalizeFormula(raw);
+    if (!normalized || !isFormulaLike(normalized)) {
+      toast(t("toastInvalidFormula"), 2600);
+      dom.formulaInput.focus();
+      return;
+    }
+
+    const gas = getActiveGas();
+    const correct = normalizeFormula(gas.formula) === normalized ||
+      gas.accept.some((formula) => normalizeFormula(formula) === normalized);
+    dom.formulaInput.value = "";
+
+    if (correct) {
+      state.active.events.push({ type: "guess", text: raw, correct: true });
+      state.active.status = "solved";
+      const earnedStars = currentRunStars();
+      recordSolved(gas, earnedStars);
+      saveActive();
+      dom.formulaInput.blur();
+      renderAll();
+      if (isAllMastered()) {
+        toast(t("toastAllMastered", { total: GASES.length }));
+      } else {
+        toast(t("toastCorrect", { stars: earnedStars }));
+      }
+      return;
+    }
+
+    const guessesSoFar = countGuesses();
+    const left = GUESS_LIMIT - (guessesSoFar + 1);
+    state.active.events.push({
+      type: "guess",
+      text: raw,
+      correct: false,
+      left
+    });
+    if (left <= 0) {
+      state.active.status = "failed";
+      recordAttempt(state.active.gasId);
+    }
+    saveActive();
+    renderAll();
+    if (left <= 0) {
+      dom.formulaInput.blur();
+      toast(t("toastFailed"));
+    } else {
+      toast(t("toastWrong", { left }));
+      window.setTimeout(() => dom.formulaInput.focus(), 0);
+    }
+  }
+
+  function handleGiveUp() {
+    if (!state.active || state.active.status !== "active") return;
+    if (!window.confirm(t("confirmGiveUp"))) return;
+    state.active.status = "gaveup";
+    recordAttempt(state.active.gasId);
+    saveActive();
+    dom.formulaInput.blur();
+    renderAll();
+    toast(t("toastGaveUp"));
+  }
+
+  function startNewSample(confirmIfUsed) {
+    if (!state.active) {
+      createSample(null);
+      renderAll();
+      return;
+    }
+    const inProgress = state.active.status === "active" && state.active.events.length > 0;
+    if (confirmIfUsed && inProgress) {
+      if (!window.confirm(t("confirmNewSample"))) return;
+    }
+    const oldGasId = state.active.gasId;
+    state.active = null;
+    createSample(oldGasId);
+    dom.formulaInput.value = "";
+    renderAll();
+    if (isAllMastered()) toast(t("toastReviewMode", { total: GASES.length }));
+  }
+
+  function handleNext() {
+    startNewSample(false);
+  }
+
+  function handleResetProgress() {
+    if (!window.confirm(t("confirmReset"))) return;
+    state.progress = { solved: [], tried: [], stars: {} };
+    saveProgress();
+    const oldGasId = state.active ? state.active.gasId : null;
+    state.active = null;
+    closeModal();
+    createSample(oldGasId);
+    dom.formulaInput.value = "";
+    renderAll();
+    toast(t("toastReset"));
+  }
+
+  function handleModalBodyClick(event) {
+    if (modal.mode === "tests") {
+      const option = event.target.closest ? event.target.closest(".test-option") : null;
+      if (!option) return;
+      const testId = option.getAttribute("data-test-id");
+      if (testId) toggleTestSelection(testId);
+      return;
+    }
+    if (modal.mode === "practice") {
+      const button = event.target.closest ? event.target.closest("[data-practice-test]") : null;
+      if (!button) return;
+      const testId = button.getAttribute("data-practice-test");
+      if (testId) runPracticeTest(testId);
+      return;
+    }
+    if (modal.mode === "gallery") {
+      const practiceButton = event.target.closest ? event.target.closest("[data-practice-gas]") : null;
+      if (practiceButton) {
+        openPractice(practiceButton.getAttribute("data-practice-gas"));
+        return;
+      }
+      const card = event.target.closest ? event.target.closest(".gallery-card[data-gallery-id]") : null;
+      if (card) toggleGalleryEntry(card);
+    }
+  }
+
+  function handleModalBodyInput(event) {
+    if (modal.mode !== "tests") return;
+    if (event.target && event.target.id === "testSearch") {
+      modal.query = event.target.value.trim().toLowerCase();
+      renderTestList();
+    }
+  }
+
+  function handleModalFootClick(event) {
+    const button = event.target.closest ? event.target.closest("[data-action]") : null;
+    if (!button) return;
+    const action = button.getAttribute("data-action");
+    if (action === "run-tests") startSelectedTests();
+    else if (action === "close") closeModal();
+    else if (action === "open-gallery") openGallery();
+    else if (action === "reset-progress") handleResetProgress();
+  }
+
+  function handleGlobalKeydown(event) {
+    if (!modal.mode) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(dom.modal.querySelectorAll("button, input, a[href]"))
+      .filter((el) => !el.disabled && el.tabIndex !== -1);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function bindEvents() {
+    dom.btnGallery.addEventListener("click", openGallery);
+    dom.btnHelp.addEventListener("click", openHelpModal);
+    dom.btnTheme.addEventListener("click", toggleTheme);
+    if (dom.btnLang) dom.btnLang.addEventListener("click", toggleLanguage);
+    dom.btnNewSample.addEventListener("click", () => startNewSample(true));
+    dom.btnGiveUp.addEventListener("click", handleGiveUp);
+    dom.btnChemical.addEventListener("click", () => openTestModal("chemical"));
+    dom.btnInstrument.addEventListener("click", () => openTestModal("instrument"));
+    dom.progressChip.addEventListener("click", openGallery);
+    dom.guessForm.addEventListener("submit", handleGuessSubmit);
+    dom.btnNext.addEventListener("click", handleNext);
+    dom.modalClose.addEventListener("click", closeModal);
+    dom.modalBackdrop.addEventListener("click", (event) => {
+      if (event.target === dom.modalBackdrop) closeModal();
+    });
+    dom.modalBody.addEventListener("click", handleModalBodyClick);
+    dom.modalBody.addEventListener("input", handleModalBodyInput);
+    dom.modalFoot.addEventListener("click", handleModalFootClick);
+    document.addEventListener("keydown", handleGlobalKeydown);
+  }
+
+  function init() {
+    cacheDom();
+    loadLanguage();
+    loadTheme();
+    applyStaticLanguage();
+    loadProgress();
+    if (!loadActive()) {
+      state.active = null;
+      createSample(null);
+    }
+    if (dom.formulaInput) dom.formulaInput.value = "";
+    bindEvents();
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
