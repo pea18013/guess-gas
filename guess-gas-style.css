@@ -273,6 +273,7 @@ button:focus-visible, input:focus-visible {
 .stat strong {
   font: 600 15px/1.2 var(--mono);
   color: var(--text);
+  white-space: nowrap;
 }
 .stat-runbest[data-stars="3"] strong { color: var(--success); }
 .stat-runbest[data-stars="2"] strong { color: var(--amber); }
