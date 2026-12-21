@@ -836,13 +836,13 @@
       "aria-label",
       t("progressAria", { solved: state.progress.solved.length, total: GASES.length })
     );
-    dom.testCount.textContent = `${usedTestPoints()} / ${TEST_LIMIT}`;
-    dom.guessCount.textContent = `${countGuesses()} / ${GUESS_LIMIT}`;
+    dom.testCount.textContent = `${usedTestPoints()}/${TEST_LIMIT}`;
+    dom.guessCount.textContent = `${countGuesses()}/${GUESS_LIMIT}`;
     const runBest = maxStarsThisRun();
     dom.runBestStars.textContent = starString(runBest);
     dom.runBestStars.setAttribute("aria-label", t("runBestAria", { stars: runBest }));
     if (dom.runBestStat) dom.runBestStat.dataset.stars = String(runBest);
-    dom.starCount.textContent = `${masteredCount()} / ${GASES.length}`;
+    dom.starCount.textContent = `${masteredCount()}/${GASES.length}`;
     dom.sampleLinks.hidden = !isActive;
   }
 
