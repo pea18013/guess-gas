@@ -471,8 +471,8 @@ const UI = {
     testGroupInstrumentTitle: "儀器檢驗",
     testChip: "{group} {points}",
     testUsedBadge: "已完成",
-    testSearchLabel: "搜尋檢驗項目",
-    testSearchPlaceholder: "搜尋檢驗項目",
+    testSearchLabel: "搜尋檢驗名稱",
+    testSearchPlaceholder: "搜尋檢驗名稱",
     testsDesc: "每項檢驗消耗 1–3 點；本次最多可選 {max} 項。本局剩餘 {left} 點額度。",
     testsEmpty: "找不到符合的檢驗項目。",
     selectionInfo: "已選 {selected}／{max} · 本次 {points}",
@@ -610,7 +610,7 @@ const UI = {
       <section class="help-section">
         <h3>圖鑑</h3>
         <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。圖鑑預設只顯示已挑戰的氣體；頂部可按「已破解／已挑戰／全部」篩選、搜尋化學式或名稱，並用分組按鈕跳到元素、無機、有機氣體。分組固定按元素、無機、有機順序；選「全部」才會顯示尚未破解卡片。答對的氣體會顯示 1★ 至 3★；尚未猜中的已挑戰氣體會顯示「尚未猜中」與 0★；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
-        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
+        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗（只比對檢驗名稱）；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
       </section>
       <section class="help-section">
         <h3>觀察</h3>
@@ -661,8 +661,8 @@ const UI = {
     testGroupInstrumentTitle: "Instrumental tests",
     testChip: "{group} · {points}",
     testUsedBadge: "Done",
-    testSearchLabel: "Search tests",
-    testSearchPlaceholder: "Search tests",
+    testSearchLabel: "Search test names",
+    testSearchPlaceholder: "Search test names",
     testsDesc: "Each test costs 1–3 points; select up to {max} now. Remaining points: {left}.",
     testsEmpty: "No matching tests.",
     selectionInfo: "Selected {selected}/{max} · This batch: {points}",
@@ -800,7 +800,7 @@ const UI = {
       <section class="help-section">
         <h3>Gallery</h3>
         <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. By default the gallery shows only attempted gases; the top of the gallery lets you filter Solved / Attempted / All, search by formula or name, and jump to Elemental, Inorganic or Organic gases. Group order is fixed to Elemental, Inorganic, Organic; choose All to reveal unsolved cards. Correctly identified gases show 1★ to 3★; tried but not yet guessed gases show Not yet guessed and 0★; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
-        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests; result cards also have a Free practice with this gas button that opens practice directly.</p>
+        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests (test names only); result cards also have a Free practice with this gas button that opens practice directly.</p>
       </section>
       <section class="help-section">
         <h3>Observation</h3>
