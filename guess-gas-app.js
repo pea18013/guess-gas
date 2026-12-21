@@ -264,10 +264,14 @@
     let lo;
     let hi;
     let ticks;
-    if (isIR) {
-      lo = 4500;
-      hi = 400;
-      ticks = [4500, 3000, 1500, 400];
+    if (test.id === "ir") {
+      lo = 4000;
+      hi = 1500;
+      ticks = [4000, 3000, 2000, 1500];
+    } else if (test.id === "irFingerprint") {
+      lo = 1500;
+      hi = 200;
+      ticks = [1500, 1000, 500, 200];
     } else {
       lo = 0;
       hi = Math.max(10, Math.ceil((Math.max(...peaks) * 1.1) / 10) * 10);
