@@ -31,14 +31,19 @@
     <main class="main-content">
       <section class="sample-panel" aria-labelledby="sampleTitle">
         <div class="sample-head">
-          <div>
+          <div class="sample-title-wrap">
             <h2 id="sampleTitle">未知純氣體</h2>
+            <span id="runBestBadge" class="run-best-badge" data-stars="0">
+              <span class="run-best-label" data-i18n="runBestShort">最高</span>
+              <strong id="runBestStars">☆☆☆</strong>
+            </span>
           </div>
           <button id="progressChip" class="progress-chip" type="button" aria-label="打開氣體圖鑑">已破解 0/100</button>
         </div>
         <div class="mode-row">
           <span class="mode-label" data-i18n="modeLabel">模式</span>
           <div class="mode-switch" role="group" aria-label="選擇難度模式" data-i18n-aria="modeAria">
+            <span class="mode-indicator" aria-hidden="true"></span>
             <button type="button" class="mode-btn" data-mode="easy" aria-pressed="false" data-i18n="modeEasy">簡單</button>
             <button type="button" class="mode-btn" data-mode="normal" aria-pressed="false" data-i18n="modeNormal">普通</button>
             <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false" data-i18n="modeChallenge">挑戰</button>
@@ -46,14 +51,19 @@
           <span class="mode-hint" id="modeHint"></span>
         </div>
         <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
-          <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
-          <div class="stat stat-runbest" data-stars="0"><span data-i18n="statBest">本局最高</span><strong id="runBestStars">☆☆☆</strong></div>
-          <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0 / 5</strong></div>
-          <div class="stat"><span data-i18n="statStars">三星收藏</span><strong id="starCount">0 / 100</strong></div>
+          <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0/12</strong></div>
+          <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0/5</strong></div>
+          <div class="stat"><span data-i18n="statStars">3★ 收藏</span><strong id="starCount">0/100</strong></div>
         </div>
         <div class="sample-links" id="sampleLinks">
-          <button id="btnNewSample" class="link-btn" type="button" data-i18n="newSample">換一個樣本</button>
-          <button id="btnGiveUp" class="link-btn danger" type="button" data-i18n="giveUp">公布答案</button>
+          <button id="btnNewSample" class="sample-action-btn" type="button">
+            <span class="sample-action-icon" aria-hidden="true">↻</span>
+            <span data-i18n="newSample">換一個樣本</span>
+          </button>
+          <button id="btnGiveUp" class="sample-action-btn danger" type="button">
+            <span class="sample-action-icon" aria-hidden="true">🏳</span>
+            <span data-i18n="giveUp">公布答案</span>
+          </button>
         </div>
       </section>
 
