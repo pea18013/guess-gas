@@ -447,8 +447,10 @@ const UI = {
     progressAria: "已破解 {solved}/{total}，打開氣體圖鑑",
     statsAria: "本局使用狀況",
     statCost: "消耗",
+    statBest: "本局最高",
     statGuesses: "猜測",
-    statStars: "三星",
+    statStars: "三星收藏",
+    runBestAria: "本局最高可得 {stars} 顆星",
     newSample: "換一個樣本",
     giveUp: "公布答案",
     logAria: "實驗紀錄",
@@ -493,6 +495,7 @@ const UI = {
     resultMetaSolved: "已破解 {solved} / {total}",
     resultMetaFailed: "已記錄為尚未猜中",
     resultMetaCollected: "已收進圖鑑",
+    resultPracticeButton: "🧪 用此氣體自由練習",
     resultStarsAria: "本局 {earned} 顆星，最高 {best} 顆星",
     resultStarsCopy: "本局 {earned} 顆星 · 最高 {best} 顆星",
     resultMolarMass: "分子量 {mw}",
@@ -500,7 +503,18 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "已挑戰 <strong>{tried}</strong>／{total} 種 · 已破解 <strong>{solved}</strong>／{total} 種 · 三星 <strong>{mastered}</strong>／{total} 種{suffix}。",
     galleryAllMasteredSuffix: "，全部三星精通",
-    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；目前模式的抽樣池會排除該模式已三星的氣體。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；目前模式的抽樣池會排除該模式已三星的氣體。預設只顯示已挑戰的氣體，選「全部」才會顯示尚未破解卡片。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryFilterAria: "篩選氣體",
+    galleryFilterSolved: "已破解",
+    galleryFilterAttempted: "已挑戰",
+    galleryFilterAll: "全部",
+    gallerySearchLabel: "搜尋氣體",
+    gallerySearchPlaceholder: "搜尋化學式或名稱",
+    galleryNoMatch: "沒有符合篩選或搜尋的氣體。",
+    galleryJumpAria: "分組跳轉",
+    galleryJumpTo: "跳到{group}",
+    spectrumCaptionIR: "IR 峰位示意（cm⁻¹）",
+    spectrumCaptionMS: "質譜峰位示意（m/z）",
     galleryEmpty: "尚未挑戰任何氣體。完成第一個樣本後，它會出現在這裡。",
     gallerySolvedAria: "查看 {formula} {name}，最高 {stars} 顆星",
     galleryAttemptedAria: "查看 {formula} {name}，尚未猜中，最高 0 顆星",
@@ -525,6 +539,7 @@ const UI = {
     practicePending: "尚未檢驗",
     practiceFoot: "自由練習模式",
     practiceBack: "返回圖鑑",
+    practiceBackResult: "返回結果",
     modeLabel: "模式",
     modeAria: "選擇難度模式",
     modeEasy: "簡單",
@@ -579,6 +594,7 @@ const UI = {
       <section class="help-section">
         <h3>星級</h3>
         <p>每次成功猜中，以「本局消耗點數＋猜測次數」評級：不超過 {threeStar} 得三星、不超過 {twoStar} 得二星、其餘得一星；猜不中或公布答案為零星。每種氣體只保留最高星級，失敗不會降低已取得的最高星級。</p>
+        <p>「消耗」旁的「本局最高」會即時顯示：若現在停止檢驗並以一次猜測答對，本局最高可拿的星級；再做檢驗或猜錯會令它下降。頂部的「三星收藏」則是已收集的三星氣體數。</p>
         <p>每個模式的抽樣池只排除該模式中已取得三星的氣體；一星、二星或尚未猜中的氣體仍可能再次出現。若目前模式內全部氣體都取得三星，該模式會進入複習模式；全部 100 種都取得三星則是整體複習模式。</p>
       </section>
       <section class="help-section">
@@ -593,12 +609,12 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>圖鑑</h3>
-        <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。答對的氣體會顯示 1 至 3 顆星；尚未猜中的已挑戰氣體會顯示「尚未猜中」與零星；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
-        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。</p>
+        <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。圖鑑預設只顯示已挑戰的氣體；頂部可按「已破解／已挑戰／全部」篩選、搜尋化學式或名稱，並用分組按鈕跳到元素、無機、有機氣體。分組固定按元素、無機、有機順序；選「全部」才會顯示尚未破解卡片。答對的氣體會顯示 1 至 3 顆星；尚未猜中的已挑戰氣體會顯示「尚未猜中」與零星；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
+        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
       </section>
       <section class="help-section">
         <h3>觀察</h3>
-        <p>化學檢驗結果只描述可直接觀察的顏色、沉澱、氣泡、煙霧、氣味與燃燒現象，不直接寫出反應生成物的名稱；透過試劑判讀的酸鹼性、氧化性等結果仍會保留。</p>
+        <p>化學檢驗結果只描述可直接觀察的顏色、沉澱、氣泡、煙霧、氣味與燃燒現象，不直接寫出反應生成物的名稱；透過試劑判讀的酸鹼性、氧化性等結果仍會保留。紅外光譜與質譜的文字結果下方會附上峰位示意棒狀圖；圖形只表示峰位，不表示真實強度，數值以文字結果為準。</p>
       </section>
       <section class="help-section">
         <h3>安全</h3>
@@ -621,8 +637,10 @@ const UI = {
     progressAria: "Solved {solved}/{total}; open the gas gallery",
     statsAria: "Current run usage",
     statCost: "Used",
+    statBest: "Best now",
     statGuesses: "Guesses",
-    statStars: "3★",
+    statStars: "3★ total",
+    runBestAria: "Best possible rating this run: {stars} stars",
     newSample: "New sample",
     giveUp: "Reveal answer",
     logAria: "Experiment log",
@@ -667,6 +685,7 @@ const UI = {
     resultMetaSolved: "Solved: {solved} / {total}",
     resultMetaFailed: "Recorded as not yet guessed",
     resultMetaCollected: "Added to the gallery",
+    resultPracticeButton: "🧪 Free practice with this gas",
     resultStarsAria: "This run: {earned} stars; best: {best} stars",
     resultStarsCopy: "This run: {earned} stars · Best: {best} stars",
     resultMolarMass: "Molar mass {mw}",
@@ -674,7 +693,18 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "Tried <strong>{tried}</strong>/{total} · Solved <strong>{solved}</strong>/{total} · 3★ <strong>{mastered}</strong>/{total}{suffix}.",
     galleryAllMasteredSuffix: ", all at 3 stars",
-    galleryNote: "The gallery shows each gas's best star rating; the current mode's sampling pool excludes gases that have reached 3 stars in that mode. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryNote: "The gallery shows each gas's best star rating; the current mode's sampling pool excludes gases that have reached 3 stars in that mode. By default only attempted gases are shown; choose All to reveal unsolved cards. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryFilterAria: "Filter gases",
+    galleryFilterSolved: "Solved",
+    galleryFilterAttempted: "Attempted",
+    galleryFilterAll: "All",
+    gallerySearchLabel: "Search gases",
+    gallerySearchPlaceholder: "Search formula or name",
+    galleryNoMatch: "No gases match the current filter or search.",
+    galleryJumpAria: "Jump to group",
+    galleryJumpTo: "Jump to {group}",
+    spectrumCaptionIR: "Schematic IR peaks (cm⁻¹)",
+    spectrumCaptionMS: "Schematic MS peaks (m/z)",
     galleryEmpty: "No gas has been tried yet. The first sample will appear here once completed.",
     gallerySolvedAria: "View {formula} {name}; best: {stars} stars",
     galleryAttemptedAria: "View {formula} {name}; not yet guessed; best: 0 stars",
@@ -699,6 +729,7 @@ const UI = {
     practicePending: "Not tested",
     practiceFoot: "Free practice mode",
     practiceBack: "Back to gallery",
+    practiceBackResult: "Back to result",
     modeLabel: "Mode",
     modeAria: "Choose difficulty mode",
     modeEasy: "Easy",
@@ -753,6 +784,7 @@ const UI = {
       <section class="help-section">
         <h3>Stars</h3>
         <p>A successful identification is rated by test points used + guesses: at most {threeStar} gives 3 stars, at most {twoStar} gives 2 stars, and anything else gives 1 star. A miss or a revealed answer gives 0 stars. Only the best rating for each gas is kept; failing never lowers a previously earned best rating.</p>
+        <p>The Best now value beside Used shows the maximum rating if you stop testing and guess correctly next; more tests or a wrong guess will lower it. The 3★ total value at the top is the number of collected 3-star gases.</p>
         <p>Each mode excludes only gases that have reached 3 stars in that mode from its own pool; 1-star, 2-star and not-yet-guessed gases may reappear. When every gas in the current mode has 3 stars, that mode enters review mode; when all 100 gases have 3 stars, the whole game is in review mode.</p>
       </section>
       <section class="help-section">
@@ -767,12 +799,12 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>Gallery</h3>
-        <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. Correctly identified gases show 1 to 3 stars; tried but not yet guessed gases show Not yet guessed and 0 stars; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
-        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested.</p>
+        <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. By default the gallery shows only attempted gases; the top of the gallery lets you filter Solved / Attempted / All, search by formula or name, and jump to Elemental, Inorganic or Organic gases. Group order is fixed to Elemental, Inorganic, Organic; choose All to reveal unsolved cards. Correctly identified gases show 1 to 3 stars; tried but not yet guessed gases show Not yet guessed and 0 stars; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
+        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests; result cards also have a Free practice with this gas button that opens practice directly.</p>
       </section>
       <section class="help-section">
         <h3>Observation</h3>
-        <p>Chemical-test results describe directly observable colours, precipitates, bubbles, fumes, odours and combustion behaviour. They do not name reaction products; interpretations from specific reagents, such as acidity, alkalinity and oxidising power, are retained.</p>
+        <p>Chemical-test results describe directly observable colours, precipitates, bubbles, fumes, odours and combustion behaviour. They do not name reaction products; interpretations from specific reagents, such as acidity, alkalinity and oxidising power, are retained. IR and MS results include a schematic peak-position bar chart; the chart shows positions only, not true intensities, and the numeric text is authoritative.</p>
       </section>
       <section class="help-section">
         <h3>Safety</h3>
