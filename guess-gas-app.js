@@ -334,8 +334,10 @@
     dom.starCount = $("starCount");
     dom.sampleLinks = $("sampleLinks");
     dom.modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+    dom.modeSwitch = document.querySelector(".mode-switch");
+    dom.modeIndicator = document.querySelector(".mode-indicator");
     dom.modeHint = $("modeHint");
-    dom.runBestStat = document.querySelector(".stat-runbest");
+    dom.runBestBadge = $("runBestBadge");
     dom.runBestStars = $("runBestStars");
     dom.btnNewSample = $("btnNewSample");
     dom.btnGiveUp = $("btnGiveUp");
@@ -470,6 +472,20 @@
         count: modeTotal()
       });
     }
+    updateModeIndicator();
+  }
+
+  function updateModeIndicator() {
+    if (!dom.modeSwitch || !dom.modeIndicator) return;
+    const active = dom.modeButtons
+      ? dom.modeButtons.find((button) => button.getAttribute("data-mode") === state.mode)
+      : null;
+    if (!active) {
+      dom.modeIndicator.style.width = "0px";
+      return;
+    }
+    dom.modeIndicator.style.width = `${active.offsetWidth}px`;
+    dom.modeIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
   }
 
   function switchMode(nextMode) {
@@ -841,7 +857,7 @@
     const runBest = maxStarsThisRun();
     dom.runBestStars.textContent = starString(runBest);
     dom.runBestStars.setAttribute("aria-label", t("runBestAria", { stars: runBest }));
-    if (dom.runBestStat) dom.runBestStat.dataset.stars = String(runBest);
+    if (dom.runBestBadge) dom.runBestBadge.dataset.stars = String(runBest);
     dom.starCount.textContent = `${masteredCount()}/${GASES.length}`;
     dom.sampleLinks.hidden = !isActive;
   }
@@ -1659,6 +1675,8 @@
     dom.modalFoot.addEventListener("click", handleModalFootClick);
     dom.log.addEventListener("click", handleLogClick);
     document.addEventListener("keydown", handleGlobalKeydown);
+    window.addEventListener("resize", updateModeIndicator);
+    window.addEventListener("load", updateModeIndicator);
   }
 
   function init() {
@@ -1675,6 +1693,9 @@
     if (dom.formulaInput) dom.formulaInput.value = "";
     bindEvents();
     renderAll();
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(updateModeIndicator);
+    }
   }
 
   if (document.readyState === "loading") {
