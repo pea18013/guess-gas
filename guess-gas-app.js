@@ -55,6 +55,7 @@
     lastFocus: null,
     galleryFilter: "attempted",
     galleryQuery: "",
+    galleryReturn: null,
     practiceGasId: null,
     practiceResults: new Map(),
     practiceQuery: "",
@@ -106,14 +107,17 @@
 
   function testMatchesQuery(test, query) {
     if (!query) return true;
-    const q = String(query).toLowerCase();
-    return [
-      testName(test),
-      testDesc(test),
-      test.name,
-      test.desc,
-      test.id
-    ].some((value) => String(value).toLowerCase().includes(q));
+    const q = String(query).toLowerCase().trim();
+    if (!q) return true;
+    const names = [test.name, TEST_EN[test.id] && TEST_EN[test.id].name].filter(Boolean);
+    const asciiQuery = /^[\x20-\x7E]+$/.test(q);
+    const pattern = asciiQuery
+      ? new RegExp(`(^|[^a-z0-9])${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i")
+      : null;
+    return names.some((name) => {
+      const value = String(name).toLowerCase();
+      return pattern ? pattern.test(value) : value.includes(q);
+    });
   }
 
   function testDefaultResult(test) {
@@ -486,6 +490,11 @@
     }
     dom.modeIndicator.style.width = `${active.offsetWidth}px`;
     dom.modeIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
+
+  function updateIndicators() {
+    updateModeIndicator();
+    updateGalleryFilterIndicator();
   }
 
   function switchMode(nextMode) {
@@ -926,6 +935,7 @@
     modal.query = "";
     modal.galleryFilter = "attempted";
     modal.galleryQuery = "";
+    modal.galleryReturn = null;
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
     modal.practiceQuery = "";
@@ -1117,7 +1127,7 @@
       ["attempted", "galleryFilterAttempted"],
       ["all", "galleryFilterAll"]
     ];
-    return filters.map(([value, key]) => `<button type="button" class="gallery-filter-btn" data-gallery-filter="${value}" aria-pressed="${modal.galleryFilter === value ? "true" : "false"}">${t(key)}</button>`).join("");
+    return `<span class="gallery-filter-indicator" aria-hidden="true"></span>${filters.map(([value, key]) => `<button type="button" class="gallery-filter-btn" data-gallery-filter="${value}" aria-pressed="${modal.galleryFilter === value ? "true" : "false"}">${t(key)}</button>`).join("")}`;
   }
 
   function buildGalleryJumpHtml(groups) {
@@ -1236,6 +1246,21 @@
     for (const button of dom.modalBody.querySelectorAll("[data-gallery-filter]")) {
       button.setAttribute("aria-pressed", button.getAttribute("data-gallery-filter") === modal.galleryFilter ? "true" : "false");
     }
+    updateGalleryFilterIndicator();
+  }
+
+  function updateGalleryFilterIndicator() {
+    if (!dom.modalBody) return;
+    const container = dom.modalBody.querySelector(".gallery-filters");
+    const indicator = container ? container.querySelector(".gallery-filter-indicator") : null;
+    if (!container || !indicator) return;
+    const active = container.querySelector('[data-gallery-filter][aria-pressed="true"]');
+    if (!active) {
+      indicator.style.width = "0px";
+      return;
+    }
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
   }
 
   function jumpToGalleryGroup(kind) {
@@ -1248,12 +1273,16 @@
 
   function openGallery() {
     if (!state.active) return;
+    const restore = modal.galleryReturn;
+    modal.galleryReturn = null;
     modal.group = null;
     modal.max = 0;
     modal.selected = new Set();
     modal.query = "";
-    modal.galleryFilter = "attempted";
-    modal.galleryQuery = "";
+    modal.galleryFilter = restore && ["solved", "attempted", "all"].includes(restore.filter)
+      ? restore.filter
+      : "attempted";
+    modal.galleryQuery = restore && typeof restore.query === "string" ? restore.query : "";
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
     modal.practiceQuery = "";
@@ -1267,6 +1296,9 @@
     `;
     modal.mode = "gallery";
     openModal("gallery");
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(updateGalleryFilterIndicator);
+    }
   }
 
   function toggleGalleryEntry(card) {
@@ -1324,6 +1356,9 @@
   function openPractice(gasId, origin = "gallery") {
     const gas = gasById.get(gasId);
     if (!gas) return;
+    modal.galleryReturn = origin === "gallery"
+      ? { filter: modal.galleryFilter, query: modal.galleryQuery }
+      : null;
     modal.group = null;
     modal.max = 0;
     modal.selected = new Set();
@@ -1609,7 +1644,7 @@
       modal.query = event.target.value.trim().toLowerCase();
       renderTestList();
     } else if (modal.mode === "gallery" && event.target.id === "gallerySearch") {
-      modal.galleryQuery = event.target.value.trim().toLowerCase();
+      modal.galleryQuery = event.target.value.trim();
       refreshGallery();
     } else if (modal.mode === "practice" && event.target.id === "practiceSearch") {
       modal.practiceQuery = event.target.value.trim().toLowerCase();
@@ -1675,8 +1710,8 @@
     dom.modalFoot.addEventListener("click", handleModalFootClick);
     dom.log.addEventListener("click", handleLogClick);
     document.addEventListener("keydown", handleGlobalKeydown);
-    window.addEventListener("resize", updateModeIndicator);
-    window.addEventListener("load", updateModeIndicator);
+    window.addEventListener("resize", updateIndicators);
+    window.addEventListener("load", updateIndicators);
   }
 
   function init() {
@@ -1694,7 +1729,7 @@
     bindEvents();
     renderAll();
     if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(updateModeIndicator);
+      window.requestAnimationFrame(updateIndicators);
     }
   }
 
