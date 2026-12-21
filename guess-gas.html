@@ -283,6 +283,10 @@ button:focus-visible, input:focus-visible {
   font: 600 15px/1.2 var(--mono);
   color: var(--text);
 }
+.stat-runbest[data-stars="3"] strong { color: var(--success); }
+.stat-runbest[data-stars="2"] strong { color: var(--amber); }
+.stat-runbest[data-stars="1"] strong { color: var(--danger); }
+.stat-runbest[data-stars="0"] strong { color: var(--faint); }
 .sample-links {
   display: flex;
   align-items: center;
@@ -397,6 +401,41 @@ button:focus-visible, input:focus-visible {
   font-family: var(--mono);
   font-size: 12.5px;
   line-height: 1.65;
+}
+.spectrum-chart {
+  margin: 10px 0 0;
+  padding: 8px 10px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.spectrum-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--accent);
+}
+.spectrum-chart.ms svg { color: var(--accent-2); }
+.spectrum-chart .spectrum-axis {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.spectrum-chart .spectrum-tick {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.spectrum-chart .spectrum-label {
+  fill: var(--faint);
+  font-family: var(--mono);
+  font-size: 8px;
+}
+.spectrum-chart .spectrum-bar { fill: currentColor; }
+.spectrum-chart figcaption {
+  margin-top: 4px;
+  color: var(--faint);
+  font-size: 9px;
+  line-height: 1.35;
+  text-align: right;
 }
 .guess-card {
   flex: 0 0 auto;
@@ -519,6 +558,10 @@ button:focus-visible, input:focus-visible {
   margin-top: 10px;
   color: var(--faint);
   font: 500 10.5px/1.4 var(--mono);
+}
+.result-practice-btn {
+  width: 100%;
+  margin-top: 11px;
 }
 .composer {
   flex: 0 0 auto;
@@ -795,6 +838,52 @@ button:focus-visible, input:focus-visible {
   font-size: 10.5px;
   line-height: 1.55;
 }
+.gallery-toolbar { margin: 0 0 8px; }
+.gallery-toolbar .search-wrap { margin: 0 0 8px; }
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+}
+.gallery-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.gallery-filter-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 10px/1.2 var(--mono);
+  white-space: nowrap;
+}
+.gallery-filter-btn:hover { color: var(--text); }
+.gallery-filter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.gallery-jumps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gallery-jump-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 9.5px/1.2 var(--mono);
+}
+.gallery-jump-btn:hover { border-color: var(--border-strong); color: var(--text); }
 .gallery-empty {
   margin: 0 0 14px;
   padding: 10px 12px;
@@ -983,6 +1072,7 @@ button:focus-visible, input:focus-visible {
   overflow-wrap: anywhere;
 }
 .practice-result.pending { color: var(--faint); }
+.practice-chart-slot:empty { display: none; }
 @media (min-width: 480px) {
   .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -1079,8 +1169,9 @@ button:focus-visible, input:focus-visible {
         </div>
         <div class="stats" aria-label="本局使用狀況" data-i18n-aria="statsAria">
           <div class="stat"><span data-i18n="statCost">消耗</span><strong id="testCount">0 / 12</strong></div>
+          <div class="stat stat-runbest" data-stars="0"><span data-i18n="statBest">本局最高</span><strong id="runBestStars">☆☆☆</strong></div>
           <div class="stat"><span data-i18n="statGuesses">猜測</span><strong id="guessCount">0 / 5</strong></div>
-          <div class="stat"><span data-i18n="statStars">三星</span><strong id="starCount">0 / 100</strong></div>
+          <div class="stat"><span data-i18n="statStars">三星收藏</span><strong id="starCount">0 / 100</strong></div>
         </div>
         <div class="sample-links" id="sampleLinks">
           <button id="btnNewSample" class="link-btn" type="button" data-i18n="newSample">換一個樣本</button>
@@ -3086,8 +3177,10 @@ const UI = {
     progressAria: "已破解 {solved}/{total}，打開氣體圖鑑",
     statsAria: "本局使用狀況",
     statCost: "消耗",
+    statBest: "本局最高",
     statGuesses: "猜測",
-    statStars: "三星",
+    statStars: "三星收藏",
+    runBestAria: "本局最高可得 {stars} 顆星",
     newSample: "換一個樣本",
     giveUp: "公布答案",
     logAria: "實驗紀錄",
@@ -3132,6 +3225,7 @@ const UI = {
     resultMetaSolved: "已破解 {solved} / {total}",
     resultMetaFailed: "已記錄為尚未猜中",
     resultMetaCollected: "已收進圖鑑",
+    resultPracticeButton: "🧪 用此氣體自由練習",
     resultStarsAria: "本局 {earned} 顆星，最高 {best} 顆星",
     resultStarsCopy: "本局 {earned} 顆星 · 最高 {best} 顆星",
     resultMolarMass: "分子量 {mw}",
@@ -3139,7 +3233,18 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "已挑戰 <strong>{tried}</strong>／{total} 種 · 已破解 <strong>{solved}</strong>／{total} 種 · 三星 <strong>{mastered}</strong>／{total} 種{suffix}。",
     galleryAllMasteredSuffix: "，全部三星精通",
-    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；目前模式的抽樣池會排除該模式已三星的氣體。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryNote: "圖鑑顯示每種氣體玩過的最高星級；目前模式的抽樣池會排除該模式已三星的氣體。預設只顯示已挑戰的氣體，選「全部」才會顯示尚未破解卡片。☆☆☆ 表示尚未猜中。點開已破解／已挑戰的氣體後，可按「自由檢驗」無限次測試。",
+    galleryFilterAria: "篩選氣體",
+    galleryFilterSolved: "已破解",
+    galleryFilterAttempted: "已挑戰",
+    galleryFilterAll: "全部",
+    gallerySearchLabel: "搜尋氣體",
+    gallerySearchPlaceholder: "搜尋化學式或名稱",
+    galleryNoMatch: "沒有符合篩選或搜尋的氣體。",
+    galleryJumpAria: "分組跳轉",
+    galleryJumpTo: "跳到{group}",
+    spectrumCaptionIR: "IR 峰位示意（cm⁻¹）",
+    spectrumCaptionMS: "質譜峰位示意（m/z）",
     galleryEmpty: "尚未挑戰任何氣體。完成第一個樣本後，它會出現在這裡。",
     gallerySolvedAria: "查看 {formula} {name}，最高 {stars} 顆星",
     galleryAttemptedAria: "查看 {formula} {name}，尚未猜中，最高 0 顆星",
@@ -3164,6 +3269,7 @@ const UI = {
     practicePending: "尚未檢驗",
     practiceFoot: "自由練習模式",
     practiceBack: "返回圖鑑",
+    practiceBackResult: "返回結果",
     modeLabel: "模式",
     modeAria: "選擇難度模式",
     modeEasy: "簡單",
@@ -3218,6 +3324,7 @@ const UI = {
       <section class="help-section">
         <h3>星級</h3>
         <p>每次成功猜中，以「本局消耗點數＋猜測次數」評級：不超過 {threeStar} 得三星、不超過 {twoStar} 得二星、其餘得一星；猜不中或公布答案為零星。每種氣體只保留最高星級，失敗不會降低已取得的最高星級。</p>
+        <p>「消耗」旁的「本局最高」會即時顯示：若現在停止檢驗並以一次猜測答對，本局最高可拿的星級；再做檢驗或猜錯會令它下降。頂部的「三星收藏」則是已收集的三星氣體數。</p>
         <p>每個模式的抽樣池只排除該模式中已取得三星的氣體；一星、二星或尚未猜中的氣體仍可能再次出現。若目前模式內全部氣體都取得三星，該模式會進入複習模式；全部 100 種都取得三星則是整體複習模式。</p>
       </section>
       <section class="help-section">
@@ -3232,12 +3339,12 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>圖鑑</h3>
-        <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。答對的氣體會顯示 1 至 3 顆星；尚未猜中的已挑戰氣體會顯示「尚未猜中」與零星；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
-        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。</p>
+        <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。圖鑑預設只顯示已挑戰的氣體；頂部可按「已破解／已挑戰／全部」篩選、搜尋化學式或名稱，並用分組按鈕跳到元素、無機、有機氣體。分組固定按元素、無機、有機順序；選「全部」才會顯示尚未破解卡片。答對的氣體會顯示 1 至 3 顆星；尚未猜中的已挑戰氣體會顯示「尚未猜中」與零星；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
+        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
       </section>
       <section class="help-section">
         <h3>觀察</h3>
-        <p>化學檢驗結果只描述可直接觀察的顏色、沉澱、氣泡、煙霧、氣味與燃燒現象，不直接寫出反應生成物的名稱；透過試劑判讀的酸鹼性、氧化性等結果仍會保留。</p>
+        <p>化學檢驗結果只描述可直接觀察的顏色、沉澱、氣泡、煙霧、氣味與燃燒現象，不直接寫出反應生成物的名稱；透過試劑判讀的酸鹼性、氧化性等結果仍會保留。紅外光譜與質譜的文字結果下方會附上峰位示意棒狀圖；圖形只表示峰位，不表示真實強度，數值以文字結果為準。</p>
       </section>
       <section class="help-section">
         <h3>安全</h3>
@@ -3260,8 +3367,10 @@ const UI = {
     progressAria: "Solved {solved}/{total}; open the gas gallery",
     statsAria: "Current run usage",
     statCost: "Used",
+    statBest: "Best now",
     statGuesses: "Guesses",
-    statStars: "3★",
+    statStars: "3★ total",
+    runBestAria: "Best possible rating this run: {stars} stars",
     newSample: "New sample",
     giveUp: "Reveal answer",
     logAria: "Experiment log",
@@ -3306,6 +3415,7 @@ const UI = {
     resultMetaSolved: "Solved: {solved} / {total}",
     resultMetaFailed: "Recorded as not yet guessed",
     resultMetaCollected: "Added to the gallery",
+    resultPracticeButton: "🧪 Free practice with this gas",
     resultStarsAria: "This run: {earned} stars; best: {best} stars",
     resultStarsCopy: "This run: {earned} stars · Best: {best} stars",
     resultMolarMass: "Molar mass {mw}",
@@ -3313,7 +3423,18 @@ const UI = {
     galleryEyebrow: "GALLERY",
     gallerySummary: "Tried <strong>{tried}</strong>/{total} · Solved <strong>{solved}</strong>/{total} · 3★ <strong>{mastered}</strong>/{total}{suffix}.",
     galleryAllMasteredSuffix: ", all at 3 stars",
-    galleryNote: "The gallery shows each gas's best star rating; the current mode's sampling pool excludes gases that have reached 3 stars in that mode. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryNote: "The gallery shows each gas's best star rating; the current mode's sampling pool excludes gases that have reached 3 stars in that mode. By default only attempted gases are shown; choose All to reveal unsolved cards. ☆☆☆ means not yet guessed. Expand a solved or attempted gas to run its free practice tests as often as you like.",
+    galleryFilterAria: "Filter gases",
+    galleryFilterSolved: "Solved",
+    galleryFilterAttempted: "Attempted",
+    galleryFilterAll: "All",
+    gallerySearchLabel: "Search gases",
+    gallerySearchPlaceholder: "Search formula or name",
+    galleryNoMatch: "No gases match the current filter or search.",
+    galleryJumpAria: "Jump to group",
+    galleryJumpTo: "Jump to {group}",
+    spectrumCaptionIR: "Schematic IR peaks (cm⁻¹)",
+    spectrumCaptionMS: "Schematic MS peaks (m/z)",
     galleryEmpty: "No gas has been tried yet. The first sample will appear here once completed.",
     gallerySolvedAria: "View {formula} {name}; best: {stars} stars",
     galleryAttemptedAria: "View {formula} {name}; not yet guessed; best: 0 stars",
@@ -3338,6 +3459,7 @@ const UI = {
     practicePending: "Not tested",
     practiceFoot: "Free practice mode",
     practiceBack: "Back to gallery",
+    practiceBackResult: "Back to result",
     modeLabel: "Mode",
     modeAria: "Choose difficulty mode",
     modeEasy: "Easy",
@@ -3392,6 +3514,7 @@ const UI = {
       <section class="help-section">
         <h3>Stars</h3>
         <p>A successful identification is rated by test points used + guesses: at most {threeStar} gives 3 stars, at most {twoStar} gives 2 stars, and anything else gives 1 star. A miss or a revealed answer gives 0 stars. Only the best rating for each gas is kept; failing never lowers a previously earned best rating.</p>
+        <p>The Best now value beside Used shows the maximum rating if you stop testing and guess correctly next; more tests or a wrong guess will lower it. The 3★ total value at the top is the number of collected 3-star gases.</p>
         <p>Each mode excludes only gases that have reached 3 stars in that mode from its own pool; 1-star, 2-star and not-yet-guessed gases may reappear. When every gas in the current mode has 3 stars, that mode enters review mode; when all 100 gases have 3 stars, the whole game is in review mode.</p>
       </section>
       <section class="help-section">
@@ -3406,12 +3529,12 @@ const UI = {
       </section>
       <section class="help-section">
         <h3>Gallery</h3>
-        <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. Correctly identified gases show 1 to 3 stars; tried but not yet guessed gases show Not yet guessed and 0 stars; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
-        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested.</p>
+        <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. By default the gallery shows only attempted gases; the top of the gallery lets you filter Solved / Attempted / All, search by formula or name, and jump to Elemental, Inorganic or Organic gases. Group order is fixed to Elemental, Inorganic, Organic; choose All to reveal unsolved cards. Correctly identified gases show 1 to 3 stars; tried but not yet guessed gases show Not yet guessed and 0 stars; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
+        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests; result cards also have a Free practice with this gas button that opens practice directly.</p>
       </section>
       <section class="help-section">
         <h3>Observation</h3>
-        <p>Chemical-test results describe directly observable colours, precipitates, bubbles, fumes, odours and combustion behaviour. They do not name reaction products; interpretations from specific reagents, such as acidity, alkalinity and oxidising power, are retained.</p>
+        <p>Chemical-test results describe directly observable colours, precipitates, bubbles, fumes, odours and combustion behaviour. They do not name reaction products; interpretations from specific reagents, such as acidity, alkalinity and oxidising power, are retained. IR and MS results include a schematic peak-position bar chart; the chart shows positions only, not true intensities, and the numeric text is authoritative.</p>
       </section>
       <section class="help-section">
         <h3>Safety</h3>
@@ -3476,8 +3599,12 @@ const UI = {
     selected: new Set(),
     query: "",
     lastFocus: null,
+    galleryFilter: "attempted",
+    galleryQuery: "",
     practiceGasId: null,
-    practiceResults: new Map()
+    practiceResults: new Map(),
+    practiceQuery: "",
+    practiceOrigin: "gallery"
   };
 
   let toastTimer = 0;
@@ -3521,6 +3648,18 @@ const UI = {
   function testDesc(test) {
     if (!test) return "";
     return state.lang === "en" && TEST_EN[test.id] && TEST_EN[test.id].desc ? TEST_EN[test.id].desc : test.desc;
+  }
+
+  function testMatchesQuery(test, query) {
+    if (!query) return true;
+    const q = String(query).toLowerCase();
+    return [
+      testName(test),
+      testDesc(test),
+      test.name,
+      test.desc,
+      test.id
+    ].some((value) => String(value).toLowerCase().includes(q));
   }
 
   function testDefaultResult(test) {
@@ -3635,6 +3774,72 @@ const UI = {
     return value;
   }
 
+  function spectrumPeaks(test, result) {
+    if (!test || !result) return [];
+    const text = String(result);
+    let raw = null;
+    if (test.id === "ir" || test.id === "irFingerprint") {
+      if (!text.includes("cm⁻¹")) return [];
+      raw = text;
+    } else if (test.id === "ms" || test.id === "msFragments") {
+      raw = test.id === "ms" ? text.replace(/（[^）]*）|\([^)]*\)/g, " ") : text;
+    } else {
+      return [];
+    }
+    const peaks = (raw.match(/\d+(?:\.\d+)?/g) || [])
+      .map(Number)
+      .filter(Number.isFinite);
+    return [...new Set(peaks)];
+  }
+
+  function buildSpectrumChartHtml(test, result) {
+    const peaks = spectrumPeaks(test, result);
+    if (peaks.length === 0) return "";
+    const isIR = test.id === "ir" || test.id === "irFingerprint";
+    const caption = t(isIR ? "spectrumCaptionIR" : "spectrumCaptionMS");
+    const W = 320;
+    const H = 86;
+    const top = 10;
+    const bottom = 60;
+    const left = 16;
+    const right = 10;
+    let lo;
+    let hi;
+    let ticks;
+    if (isIR) {
+      lo = 4500;
+      hi = 400;
+      ticks = [4500, 3000, 1500, 400];
+    } else {
+      lo = 0;
+      hi = Math.max(10, Math.ceil((Math.max(...peaks) * 1.1) / 10) * 10);
+      ticks = [0, hi / 2, hi];
+    }
+    const xFor = (value) => {
+      const x = left + ((value - lo) / (hi - lo)) * (W - left - right);
+      return Math.max(left, Math.min(W - right, x));
+    };
+    const tickHtml = ticks.map((tick) => {
+      const x = xFor(tick);
+      const label = Number.isInteger(tick) ? String(tick) : tick.toFixed(1);
+      return `<line x1="${x.toFixed(1)}" y1="${bottom}" x2="${x.toFixed(1)}" y2="${bottom + 3}" class="spectrum-tick"/><text x="${x.toFixed(1)}" y="${bottom + 14}" text-anchor="middle" class="spectrum-label">${label}</text>`;
+    }).join("");
+    const bars = peaks.map((peak) => {
+      const x = xFor(peak);
+      return `<rect x="${(x - 2).toFixed(1)}" y="${top}" width="4" height="${bottom - top}" rx="1" class="spectrum-bar"/>`;
+    }).join("");
+    return `
+      <figure class="spectrum-chart ${isIR ? "ir" : "ms"}">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(caption)}">
+          <line x1="${left}" y1="${bottom}" x2="${W - right}" y2="${bottom}" class="spectrum-axis"/>
+          ${tickHtml}
+          ${bars}
+        </svg>
+        <figcaption>${escapeHtml(caption)}</figcaption>
+      </figure>
+    `;
+  }
+
   function testLabel(group) {
     return group === "chemical" ? t("testGroupChemicalTitle") : t("testGroupInstrumentTitle");
   }
@@ -3676,6 +3881,8 @@ const UI = {
     dom.sampleLinks = $("sampleLinks");
     dom.modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
     dom.modeHint = $("modeHint");
+    dom.runBestStat = document.querySelector(".stat-runbest");
+    dom.runBestStars = $("runBestStars");
     dom.btnNewSample = $("btnNewSample");
     dom.btnGiveUp = $("btnGiveUp");
     dom.log = $("log");
@@ -3930,10 +4137,20 @@ const UI = {
 
   function currentRunStars() {
     if (!state.active || state.active.status !== "solved") return 0;
-    const total = usedTestPoints() + countGuesses();
+    return starsForTotal(usedTestPoints() + countGuesses());
+  }
+
+  function starsForTotal(total) {
     if (total <= THREE_STAR_LIMIT) return 3;
     if (total <= TWO_STAR_LIMIT) return 2;
     return 1;
+  }
+
+  function maxStarsThisRun() {
+    if (!state.active) return 0;
+    if (state.active.status === "solved") return currentRunStars();
+    if (state.active.status !== "active") return 0;
+    return starsForTotal(usedTestPoints() + countGuesses() + 1);
   }
 
   function recordAttempt(gasId) {
@@ -4055,6 +4272,7 @@ const UI = {
     const groupLabel = t(test.group === "chemical" ? "testGroupChemical" : "testGroupInstrument");
     const groupClass = test.group === "chemical" ? "" : " instrument";
     const cardClass = test.group === "instrument" ? " instrument-card" : "";
+    const result = getTestResult(gas, test);
     return `
       <article class="card test-card${cardClass}">
         <div class="card-head">
@@ -4062,7 +4280,8 @@ const UI = {
           <span class="card-title">${testName(test)}</span>
         </div>
         <p class="card-desc">${testDesc(test)}</p>
-        <p class="test-result">${getTestResult(gas, test)}</p>
+        <p class="test-result">${result}</p>
+        ${buildSpectrumChartHtml(test, result)}
       </article>
     `;
   }
@@ -4128,6 +4347,7 @@ const UI = {
         </div>
         <p class="result-info">${gasInfo(gas)}</p>
         <div class="result-meta">${meta.join(" · ")}</div>
+        <button type="button" class="ghost-btn result-practice-btn" data-result-practice="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("resultPracticeButton")}</button>
       </article>
     `;
   }
@@ -4164,6 +4384,10 @@ const UI = {
     );
     dom.testCount.textContent = `${usedTestPoints()} / ${TEST_LIMIT}`;
     dom.guessCount.textContent = `${countGuesses()} / ${GUESS_LIMIT}`;
+    const runBest = maxStarsThisRun();
+    dom.runBestStars.textContent = starString(runBest);
+    dom.runBestStars.setAttribute("aria-label", t("runBestAria", { stars: runBest }));
+    if (dom.runBestStat) dom.runBestStat.dataset.stars = String(runBest);
     dom.starCount.textContent = `${masteredCount()} / ${GASES.length}`;
     dom.sampleLinks.hidden = !isActive;
   }
@@ -4230,8 +4454,12 @@ const UI = {
     modal.max = 0;
     modal.selected.clear();
     modal.query = "";
+    modal.galleryFilter = "attempted";
+    modal.galleryQuery = "";
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
+    modal.practiceQuery = "";
+    modal.practiceOrigin = "gallery";
     dom.modalBody.innerHTML = "";
     dom.modalFoot.innerHTML = "";
     const previous = modal.lastFocus;
@@ -4247,16 +4475,7 @@ const UI = {
 
   function filteredTestGroup() {
     const query = modal.query;
-    return currentTestGroup().filter((test) => {
-      if (!query) return true;
-      return (
-        testName(test).toLowerCase().includes(query) ||
-        testDesc(test).toLowerCase().includes(query) ||
-        test.name.toLowerCase().includes(query) ||
-        test.desc.toLowerCase().includes(query) ||
-        test.id.toLowerCase().includes(query)
-      );
-    });
+    return currentTestGroup().filter((test) => testMatchesQuery(test, query));
   }
 
   function renderTestList() {
@@ -4354,20 +4573,58 @@ const UI = {
   }
 
   function galleryGroupKinds() {
-    const present = new Set(GASES.map((gas) => gas.kind));
-    const ordered = KIND_ORDER.filter((kind) => present.has(kind));
-    for (const kind of present) {
-      if (!ordered.includes(kind)) ordered.push(kind);
-    }
-    const solvedSet = new Set(state.progress.solved);
-    const counts = new Map();
-    for (const gas of GASES) {
-      if (solvedSet.has(gas.id)) counts.set(gas.kind, (counts.get(gas.kind) || 0) + 1);
-    }
-    return ordered.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0));
+    return KIND_ORDER.filter((kind) => GASES.some((gas) => gas.kind === kind));
   }
 
-  function buildGalleryHtml() {
+  function gasMatchesQuery(gas, query) {
+    if (!query) return true;
+    const q = String(query).toLowerCase();
+    const fields = [
+      gas.formula,
+      formatFormula(gas.formula),
+      gas.name,
+      gasName(gas),
+      kindLabel(gas.kind),
+      kindLabel(gas.kind, true),
+      ...acceptedVariants(gas)
+    ];
+    return fields.some((value) => String(value).toLowerCase().includes(q));
+  }
+
+  function galleryMatchesFilter(gas, solvedSet, triedSet) {
+    if (modal.galleryFilter === "solved") return solvedSet.has(gas.id);
+    if (modal.galleryFilter === "all") return true;
+    return triedSet.has(gas.id);
+  }
+
+  function galleryGroupData() {
+    const solvedSet = new Set(state.progress.solved);
+    const triedSet = new Set(state.progress.tried);
+    const query = modal.galleryQuery;
+    const groups = [];
+    for (const kind of galleryGroupKinds()) {
+      const all = GASES.filter((gas) => gas.kind === kind);
+      const gases = all
+        .filter((gas) => galleryMatchesFilter(gas, solvedSet, triedSet) && gasMatchesQuery(gas, query))
+        .sort((a, b) => {
+          const rank = (gas) => solvedSet.has(gas.id) ? 2 : triedSet.has(gas.id) ? 1 : 0;
+          const rankDiff = rank(b) - rank(a);
+          if (rankDiff !== 0) return rankDiff;
+          if (rank(a) === 2) return getBestStars(b.id) - getBestStars(a.id);
+          return 0;
+        });
+      if (gases.length === 0) continue;
+      groups.push({
+        kind,
+        gases,
+        definedCount: all.length,
+        solvedCount: all.filter((gas) => solvedSet.has(gas.id)).length
+      });
+    }
+    return groups;
+  }
+
+  function buildGalleryHeaderHtml() {
     const solvedSet = new Set(state.progress.solved);
     const triedSet = new Set(state.progress.tried);
     const total = GASES.length;
@@ -4380,84 +4637,143 @@ const UI = {
       total,
       suffix: allMastered ? t("galleryAllMasteredSuffix") : ""
     });
-    let html = `<p class="gallery-summary">${summary}</p>`;
-    html += `<p class="gallery-note">${t("galleryNote")}</p>`;
-    if (triedSet.size === 0) {
-      html += `<p class="gallery-empty">${t("galleryEmpty")}</p>`;
-    }
-    for (const kind of galleryGroupKinds()) {
-      const gases = GASES
-        .filter((gas) => gas.kind === kind)
-        .sort((a, b) => {
-          const rank = (gas) => solvedSet.has(gas.id) ? 2 : triedSet.has(gas.id) ? 1 : 0;
-          const rankDiff = rank(b) - rank(a);
-          if (rankDiff !== 0) return rankDiff;
-          if (rank(a) === 2) return getBestStars(b.id) - getBestStars(a.id);
-          return 0;
-        });
-      const solvedHere = gases.filter((gas) => solvedSet.has(gas.id)).length;
-      html += `
-        <section class="gallery-section">
-          <h3 class="gallery-heading">${kindLabel(kind, true)}<span>${solvedHere}／${gases.length}</span></h3>
-          <div class="gallery-grid">
+    return `<p class="gallery-summary">${summary}</p>
+      <p class="gallery-note">${t("galleryNote")}</p>`;
+  }
+
+  function buildGalleryFiltersHtml() {
+    const filters = [
+      ["solved", "galleryFilterSolved"],
+      ["attempted", "galleryFilterAttempted"],
+      ["all", "galleryFilterAll"]
+    ];
+    return filters.map(([value, key]) => `<button type="button" class="gallery-filter-btn" data-gallery-filter="${value}" aria-pressed="${modal.galleryFilter === value ? "true" : "false"}">${t(key)}</button>`).join("");
+  }
+
+  function buildGalleryJumpHtml(groups) {
+    return groups.map((group) => {
+      const label = kindLabel(group.kind, true);
+      return `<button type="button" class="gallery-jump-btn" data-gallery-jump="${group.kind}" aria-label="${escapeHtml(t("galleryJumpTo", { group: label }))}">${escapeHtml(label)}</button>`;
+    }).join("");
+  }
+
+  function buildGalleryToolbarHtml(groups) {
+    return `
+      <div class="gallery-toolbar">
+        <div class="search-wrap">
+          <label class="sr-only" for="gallerySearch">${t("gallerySearchLabel")}</label>
+          <input id="gallerySearch" class="search-input" type="search" placeholder="${t("gallerySearchPlaceholder")}" value="${escapeHtml(modal.galleryQuery)}" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="gallery-controls">
+          <div class="gallery-filters" role="group" aria-label="${t("galleryFilterAria")}">
+            ${buildGalleryFiltersHtml()}
+          </div>
+          <nav class="gallery-jumps" id="galleryJumps" aria-label="${t("galleryJumpAria")}">
+            ${buildGalleryJumpHtml(groups)}
+          </nav>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildGalleryEntryHtml(gas, solvedSet, triedSet) {
+    const variants = acceptedVariants(gas);
+    const variantText = variants.length
+      ? t("galleryVariants", { variants: variants.join(state.lang === "en" ? ", " : "、") })
+      : "";
+    const meta = t("galleryMeta", {
+      kind: kindLabel(gas.kind),
+      mw: gas.mw.toFixed(2),
+      variants: variantText
+    });
+    if (solvedSet.has(gas.id)) {
+      const stars = getBestStars(gas.id);
+      const masteredClass = stars === 3 ? " mastered" : "";
+      return `
+        <div class="gallery-entry">
+          <button type="button" class="gallery-card solved${masteredClass}" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("gallerySolvedAria", { formula: formatFormula(gas.formula), name: gasName(gas), stars })}">
+            <span class="gallery-formula">${formatFormula(gas.formula)}</span>
+            <span class="gallery-name">${gasName(gas)}</span>
+            <span class="gallery-stars" aria-hidden="true">${starString(stars)}</span>
+          </button>
+          <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
+            <p class="gallery-info">${gasInfo(gas)}</p>
+            <p class="gallery-meta">${meta}</p>
+            <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
+          </div>
+        </div>
       `;
-      for (const gas of gases) {
-        const variants = acceptedVariants(gas);
-        const variantText = variants.length
-          ? t("galleryVariants", { variants: variants.join(state.lang === "en" ? ", " : "、") })
-          : "";
-        const meta = t("galleryMeta", {
-          kind: kindLabel(gas.kind),
-          mw: gas.mw.toFixed(2),
-          variants: variantText
-        });
-        if (solvedSet.has(gas.id)) {
-          const stars = getBestStars(gas.id);
-          const masteredClass = stars === 3 ? " mastered" : "";
-          html += `
-            <div class="gallery-entry">
-              <button type="button" class="gallery-card solved${masteredClass}" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("gallerySolvedAria", { formula: formatFormula(gas.formula), name: gasName(gas), stars })}">
-                <span class="gallery-formula">${formatFormula(gas.formula)}</span>
-                <span class="gallery-name">${gasName(gas)}</span>
-                <span class="gallery-stars" aria-hidden="true">${starString(stars)}</span>
-              </button>
-              <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
-                <p class="gallery-info">${gasInfo(gas)}</p>
-                <p class="gallery-meta">${meta}</p>
-                <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
-              </div>
-            </div>
-          `;
-        } else if (triedSet.has(gas.id)) {
-          html += `
-            <div class="gallery-entry">
-              <button type="button" class="gallery-card attempted" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("galleryAttemptedAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">
-                <span class="gallery-formula">${formatFormula(gas.formula)}</span>
-                <span class="gallery-name">${gasName(gas)}</span>
-                <span class="gallery-status">${t("galleryAttemptedStatus")}</span>
-                <span class="gallery-stars" aria-hidden="true">${starString(0)}</span>
-              </button>
-              <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
-                <p class="gallery-info">${gasInfo(gas)}</p>
-                <p class="gallery-meta">${meta}</p>
-                <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
-              </div>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="gallery-entry">
-              <div class="gallery-card locked" aria-label="${t("galleryLockedAria")}">
-                <span class="gallery-lock" aria-hidden="true">?</span>
-                <span class="gallery-name">${t("galleryLockedName")}</span>
-              </div>
-            </div>
-          `;
-        }
-      }
-      html += `</div></section>`;
     }
-    return html;
+    if (triedSet.has(gas.id)) {
+      return `
+        <div class="gallery-entry">
+          <button type="button" class="gallery-card attempted" data-gallery-id="${gas.id}" aria-expanded="false" aria-controls="gallery-detail-${gas.id}" aria-label="${t("galleryAttemptedAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">
+            <span class="gallery-formula">${formatFormula(gas.formula)}</span>
+            <span class="gallery-name">${gasName(gas)}</span>
+            <span class="gallery-status">${t("galleryAttemptedStatus")}</span>
+            <span class="gallery-stars" aria-hidden="true">${starString(0)}</span>
+          </button>
+          <div class="gallery-detail" id="gallery-detail-${gas.id}" hidden>
+            <p class="gallery-info">${gasInfo(gas)}</p>
+            <p class="gallery-meta">${meta}</p>
+            <button type="button" class="ghost-btn gallery-practice-btn" data-practice-gas="${gas.id}" aria-label="${t("galleryPracticeAria", { formula: formatFormula(gas.formula), name: gasName(gas) })}">${t("galleryPracticeButton")}</button>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="gallery-entry">
+        <div class="gallery-card locked" aria-label="${t("galleryLockedAria")}">
+          <span class="gallery-lock" aria-hidden="true">?</span>
+          <span class="gallery-name">${t("galleryLockedName")}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildGalleryResultsHtml(groups) {
+    if (groups.length === 0) {
+      const emptyKey = !modal.galleryQuery && modal.galleryFilter === "attempted" && state.progress.tried.length === 0
+        ? "galleryEmpty"
+        : "galleryNoMatch";
+      return `<p class="gallery-empty">${t(emptyKey)}</p>`;
+    }
+    const solvedSet = new Set(state.progress.solved);
+    const triedSet = new Set(state.progress.tried);
+    return groups.map((group) => `
+      <section class="gallery-section" data-gallery-group="${group.kind}">
+        <h3 class="gallery-heading">${kindLabel(group.kind, true)}<span>${group.solvedCount}／${group.definedCount}</span></h3>
+        <div class="gallery-grid">
+          ${group.gases.map((gas) => buildGalleryEntryHtml(gas, solvedSet, triedSet)).join("")}
+        </div>
+      </section>
+    `).join("");
+  }
+
+  function buildGalleryHtml() {
+    const groups = galleryGroupData();
+    return `${buildGalleryHeaderHtml()}
+      ${buildGalleryToolbarHtml(groups)}
+      <div id="galleryResults">${buildGalleryResultsHtml(groups)}</div>`;
+  }
+
+  function refreshGallery() {
+    const groups = galleryGroupData();
+    const results = document.getElementById("galleryResults");
+    if (results) results.innerHTML = buildGalleryResultsHtml(groups);
+    const jumps = document.getElementById("galleryJumps");
+    if (jumps) jumps.innerHTML = buildGalleryJumpHtml(groups);
+    for (const button of dom.modalBody.querySelectorAll("[data-gallery-filter]")) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-gallery-filter") === modal.galleryFilter ? "true" : "false");
+    }
+  }
+
+  function jumpToGalleryGroup(kind) {
+    const target = Array.from(dom.modalBody.querySelectorAll("[data-gallery-group]"))
+      .find((section) => section.getAttribute("data-gallery-group") === kind);
+    if (target && typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function openGallery() {
@@ -4466,8 +4782,12 @@ const UI = {
     modal.max = 0;
     modal.selected = new Set();
     modal.query = "";
+    modal.galleryFilter = "attempted";
+    modal.galleryQuery = "";
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
+    modal.practiceQuery = "";
+    modal.practiceOrigin = "gallery";
     dom.modalEyebrow.textContent = t("galleryEyebrow");
     dom.modalTitle.textContent = t("galleryTitle");
     dom.modalBody.innerHTML = buildGalleryHtml();
@@ -4491,23 +4811,30 @@ const UI = {
   }
 
   function buildPracticeGroupsHtml() {
-    return [
+    const sections = [
       { group: "chemical", label: t("practiceSectionChemical") },
       { group: "instrument", label: t("practiceSectionInstrument") }
-    ].map((section) => {
-      const tests = TESTS.filter((test) => test.group === section.group);
-      const rows = tests.map((test) => `
-        <div class="practice-test">
-          <div class="practice-test-head">
-            <div class="practice-test-copy">
-              <span class="test-option-name">${testName(test)}</span>
-              <span class="test-option-desc">${testDesc(test)}</span>
+    ];
+    const html = sections.map((section) => {
+      const tests = TESTS.filter((test) => test.group === section.group && testMatchesQuery(test, modal.practiceQuery));
+      if (tests.length === 0) return "";
+      const rows = tests.map((test) => {
+        const result = modal.practiceResults.get(test.id);
+        const tested = typeof result === "string";
+        return `
+          <div class="practice-test">
+            <div class="practice-test-head">
+              <div class="practice-test-copy">
+                <span class="test-option-name">${testName(test)}</span>
+                <span class="test-option-desc">${testDesc(test)}</span>
+              </div>
+              <button type="button" class="ghost-btn practice-run-btn" data-practice-test="${test.id}" aria-label="${tested ? t("practiceTestedAria", { name: testName(test) }) : t("practiceRunAria", { name: testName(test) })}" ${tested ? "disabled" : ""}>${tested ? t("practiceTested") : t("practiceRun")}</button>
             </div>
-            <button type="button" class="ghost-btn practice-run-btn" data-practice-test="${test.id}" aria-label="${t("practiceRunAria", { name: testName(test) })}">${t("practiceRun")}</button>
+            <p class="practice-result${tested ? "" : " pending"}" data-practice-result="${test.id}">${tested ? escapeHtml(result) : t("practicePending")}</p>
+            <div class="practice-chart-slot" data-practice-chart="${test.id}">${tested ? buildSpectrumChartHtml(test, result) : ""}</div>
           </div>
-          <p class="practice-result pending" data-practice-result="${test.id}">${t("practicePending")}</p>
-        </div>
-      `).join("");
+        `;
+      }).join("");
       return `
         <section class="practice-section">
           <h3 class="practice-heading">${section.label}<span>${t("practiceSectionCount", { count: tests.length })}</span></h3>
@@ -4515,26 +4842,43 @@ const UI = {
         </section>
       `;
     }).join("");
+    return html || `<p class="empty-tests">${t("testsEmpty")}</p>`;
   }
 
-  function openPractice(gasId) {
+  function renderPracticeResults() {
+    const container = document.getElementById("practiceResults");
+    if (!container) return;
+    container.innerHTML = buildPracticeGroupsHtml();
+  }
+
+  function openPractice(gasId, origin = "gallery") {
     const gas = gasById.get(gasId);
     if (!gas) return;
     modal.group = null;
     modal.max = 0;
     modal.selected = new Set();
     modal.query = "";
+    modal.galleryFilter = "attempted";
+    modal.galleryQuery = "";
     modal.practiceGasId = gas.id;
     modal.practiceResults = new Map();
+    modal.practiceQuery = "";
+    modal.practiceOrigin = origin === "result" ? "result" : "gallery";
     dom.modalEyebrow.textContent = t("practiceEyebrow");
     dom.modalTitle.textContent = t("practiceTitle");
     dom.modalBody.innerHTML = `
       <p class="practice-intro">${t("practiceIntro", { formula: formatFormula(gas.formula), name: gasName(gas) })}</p>
-      ${buildPracticeGroupsHtml()}
+      <div class="search-wrap">
+        <label class="sr-only" for="practiceSearch">${t("testSearchLabel")}</label>
+        <input id="practiceSearch" class="search-input" type="search" placeholder="${t("testSearchPlaceholder")}" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="practiceResults">${buildPracticeGroupsHtml()}</div>
     `;
+    const backAction = modal.practiceOrigin === "gallery" ? "open-gallery" : "close";
+    const backLabel = modal.practiceOrigin === "gallery" ? t("practiceBack") : t("practiceBackResult");
     dom.modalFoot.innerHTML = `
       <span class="modal-foot-info">${t("practiceFoot")}</span>
-      <button type="button" class="ghost-btn" data-action="open-gallery">${t("practiceBack")}</button>
+      <button type="button" class="ghost-btn" data-action="${backAction}">${backLabel}</button>
     `;
     modal.mode = "practice";
     openModal("practice");
@@ -4545,15 +4889,18 @@ const UI = {
     const gas = gasById.get(modal.practiceGasId);
     if (!gas) return;
     const test = testById.get(testId);
-    modal.practiceResults.set(testId, getTestResult(gas, test));
+    const resultText = getTestResult(gas, test);
+    modal.practiceResults.set(testId, resultText);
     const button = dom.modalBody.querySelector(`[data-practice-test="${testId}"]`);
     if (!button) return;
     const row = button.closest(".practice-test");
     const result = row ? row.querySelector(".practice-result") : null;
     if (result) {
-      result.textContent = modal.practiceResults.get(testId);
+      result.textContent = resultText;
       result.classList.remove("pending");
     }
+    const chart = row ? row.querySelector("[data-practice-chart]") : null;
+    if (chart) chart.innerHTML = buildSpectrumChartHtml(test, resultText);
     button.textContent = t("practiceTested");
     button.disabled = true;
     button.setAttribute("aria-label", t("practiceTestedAria", { name: testName(test) }));
@@ -4743,6 +5090,12 @@ const UI = {
     toast(t("toastReset"));
   }
 
+  function handleLogClick(event) {
+    const button = event.target.closest ? event.target.closest("[data-result-practice]") : null;
+    if (!button) return;
+    openPractice(button.getAttribute("data-result-practice"), "result");
+  }
+
   function handleModalBodyClick(event) {
     if (modal.mode === "tests") {
       const option = event.target.closest ? event.target.closest(".test-option") : null;
@@ -4759,6 +5112,17 @@ const UI = {
       return;
     }
     if (modal.mode === "gallery") {
+      const filterButton = event.target.closest ? event.target.closest("[data-gallery-filter]") : null;
+      if (filterButton) {
+        modal.galleryFilter = filterButton.getAttribute("data-gallery-filter");
+        refreshGallery();
+        return;
+      }
+      const jumpButton = event.target.closest ? event.target.closest("[data-gallery-jump]") : null;
+      if (jumpButton) {
+        jumpToGalleryGroup(jumpButton.getAttribute("data-gallery-jump"));
+        return;
+      }
       const practiceButton = event.target.closest ? event.target.closest("[data-practice-gas]") : null;
       if (practiceButton) {
         openPractice(practiceButton.getAttribute("data-practice-gas"));
@@ -4770,10 +5134,16 @@ const UI = {
   }
 
   function handleModalBodyInput(event) {
-    if (modal.mode !== "tests") return;
-    if (event.target && event.target.id === "testSearch") {
+    if (!event.target) return;
+    if (modal.mode === "tests" && event.target.id === "testSearch") {
       modal.query = event.target.value.trim().toLowerCase();
       renderTestList();
+    } else if (modal.mode === "gallery" && event.target.id === "gallerySearch") {
+      modal.galleryQuery = event.target.value.trim().toLowerCase();
+      refreshGallery();
+    } else if (modal.mode === "practice" && event.target.id === "practiceSearch") {
+      modal.practiceQuery = event.target.value.trim().toLowerCase();
+      renderPracticeResults();
     }
   }
 
@@ -4833,6 +5203,7 @@ const UI = {
     dom.modalBody.addEventListener("click", handleModalBodyClick);
     dom.modalBody.addEventListener("input", handleModalBodyInput);
     dom.modalFoot.addEventListener("click", handleModalFootClick);
+    dom.log.addEventListener("click", handleLogClick);
     document.addEventListener("keydown", handleGlobalKeydown);
   }
 
