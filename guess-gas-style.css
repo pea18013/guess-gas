@@ -885,12 +885,26 @@ button:focus-visible, input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  position: relative;
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-2);
 }
+.gallery-filter-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 .gallery-filter-btn {
+  position: relative;
+  z-index: 1;
   border: 0;
   border-radius: 999px;
   padding: 4px 9px;
@@ -898,10 +912,10 @@ button:focus-visible, input:focus-visible {
   color: var(--muted);
   font: 600 10px/1.2 var(--mono);
   white-space: nowrap;
+  transition: color 160ms ease;
 }
 .gallery-filter-btn:hover { color: var(--text); }
 .gallery-filter-btn[aria-pressed="true"] {
-  background: var(--accent);
   color: var(--accent-ink);
 }
 .gallery-jumps {
