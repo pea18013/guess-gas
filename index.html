@@ -894,12 +894,26 @@ button:focus-visible, input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  position: relative;
   padding: 2px;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-2);
 }
+.gallery-filter-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
 .gallery-filter-btn {
+  position: relative;
+  z-index: 1;
   border: 0;
   border-radius: 999px;
   padding: 4px 9px;
@@ -907,10 +921,10 @@ button:focus-visible, input:focus-visible {
   color: var(--muted);
   font: 600 10px/1.2 var(--mono);
   white-space: nowrap;
+  transition: color 160ms ease;
 }
 .gallery-filter-btn:hover { color: var(--text); }
 .gallery-filter-btn[aria-pressed="true"] {
-  background: var(--accent);
   color: var(--accent-ink);
 }
 .gallery-jumps {
@@ -3255,8 +3269,8 @@ const UI = {
     testGroupInstrumentTitle: "儀器檢驗",
     testChip: "{group} {points}",
     testUsedBadge: "已完成",
-    testSearchLabel: "搜尋檢驗項目",
-    testSearchPlaceholder: "搜尋檢驗項目",
+    testSearchLabel: "搜尋檢驗名稱",
+    testSearchPlaceholder: "搜尋檢驗名稱",
     testsDesc: "每項檢驗消耗 1–3 點；本次最多可選 {max} 項。本局剩餘 {left} 點額度。",
     testsEmpty: "找不到符合的檢驗項目。",
     selectionInfo: "已選 {selected}／{max} · 本次 {points}",
@@ -3394,7 +3408,7 @@ const UI = {
       <section class="help-section">
         <h3>圖鑑</h3>
         <p>右上角的書本按鈕，或樣本欄的「已破解」按鈕，都可以打開「氣體圖鑑」。圖鑑預設只顯示已挑戰的氣體；頂部可按「已破解／已挑戰／全部」篩選、搜尋化學式或名稱，並用分組按鈕跳到元素、無機、有機氣體。分組固定按元素、無機、有機順序；選「全部」才會顯示尚未破解卡片。答對的氣體會顯示 1★ 至 3★；尚未猜中的已挑戰氣體會顯示「尚未猜中」與 0★；從未挑戰的欄位顯示為「尚未破解」。點擊卡片可展開資料。</p>
-        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
+        <p>展開已破解或已挑戰的氣體後，可按「自由檢驗」進入練習模式：不消耗檢驗額度、不計星等、不影響目前進度。全部化學與儀器檢驗都可自由執行；做過的項目會顯示「已檢驗」。練習頁可用搜尋框篩選 32 項檢驗（只比對檢驗名稱）；結果卡也有「用此氣體自由練習」按鈕可直接進入。</p>
       </section>
       <section class="help-section">
         <h3>觀察</h3>
@@ -3445,8 +3459,8 @@ const UI = {
     testGroupInstrumentTitle: "Instrumental tests",
     testChip: "{group} · {points}",
     testUsedBadge: "Done",
-    testSearchLabel: "Search tests",
-    testSearchPlaceholder: "Search tests",
+    testSearchLabel: "Search test names",
+    testSearchPlaceholder: "Search test names",
     testsDesc: "Each test costs 1–3 points; select up to {max} now. Remaining points: {left}.",
     testsEmpty: "No matching tests.",
     selectionInfo: "Selected {selected}/{max} · This batch: {points}",
@@ -3584,7 +3598,7 @@ const UI = {
       <section class="help-section">
         <h3>Gallery</h3>
         <p>The book button in the top right, or the Solved button in the sample panel, opens the Gas gallery. By default the gallery shows only attempted gases; the top of the gallery lets you filter Solved / Attempted / All, search by formula or name, and jump to Elemental, Inorganic or Organic gases. Group order is fixed to Elemental, Inorganic, Organic; choose All to reveal unsolved cards. Correctly identified gases show 1★ to 3★; tried but not yet guessed gases show Not yet guessed and 0★; never-tried entries show Not yet solved. Tap a card to expand its details.</p>
-        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests; result cards also have a Free practice with this gas button that opens practice directly.</p>
+        <p>Expanding a solved or attempted gas shows Free practice: no test points, stars or current progress are affected. All chemical and instrumental tests can be run freely; completed tests are marked Tested. The practice page has a search field for the 32 tests (test names only); result cards also have a Free practice with this gas button that opens practice directly.</p>
       </section>
       <section class="help-section">
         <h3>Observation</h3>
@@ -3655,6 +3669,7 @@ const UI = {
     lastFocus: null,
     galleryFilter: "attempted",
     galleryQuery: "",
+    galleryReturn: null,
     practiceGasId: null,
     practiceResults: new Map(),
     practiceQuery: "",
@@ -3706,14 +3721,17 @@ const UI = {
 
   function testMatchesQuery(test, query) {
     if (!query) return true;
-    const q = String(query).toLowerCase();
-    return [
-      testName(test),
-      testDesc(test),
-      test.name,
-      test.desc,
-      test.id
-    ].some((value) => String(value).toLowerCase().includes(q));
+    const q = String(query).toLowerCase().trim();
+    if (!q) return true;
+    const names = [test.name, TEST_EN[test.id] && TEST_EN[test.id].name].filter(Boolean);
+    const asciiQuery = /^[\x20-\x7E]+$/.test(q);
+    const pattern = asciiQuery
+      ? new RegExp(`(^|[^a-z0-9])${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i")
+      : null;
+    return names.some((name) => {
+      const value = String(name).toLowerCase();
+      return pattern ? pattern.test(value) : value.includes(q);
+    });
   }
 
   function testDefaultResult(test) {
@@ -4086,6 +4104,11 @@ const UI = {
     }
     dom.modeIndicator.style.width = `${active.offsetWidth}px`;
     dom.modeIndicator.style.transform = `translateX(${active.offsetLeft}px)`;
+  }
+
+  function updateIndicators() {
+    updateModeIndicator();
+    updateGalleryFilterIndicator();
   }
 
   function switchMode(nextMode) {
@@ -4526,6 +4549,7 @@ const UI = {
     modal.query = "";
     modal.galleryFilter = "attempted";
     modal.galleryQuery = "";
+    modal.galleryReturn = null;
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
     modal.practiceQuery = "";
@@ -4717,7 +4741,7 @@ const UI = {
       ["attempted", "galleryFilterAttempted"],
       ["all", "galleryFilterAll"]
     ];
-    return filters.map(([value, key]) => `<button type="button" class="gallery-filter-btn" data-gallery-filter="${value}" aria-pressed="${modal.galleryFilter === value ? "true" : "false"}">${t(key)}</button>`).join("");
+    return `<span class="gallery-filter-indicator" aria-hidden="true"></span>${filters.map(([value, key]) => `<button type="button" class="gallery-filter-btn" data-gallery-filter="${value}" aria-pressed="${modal.galleryFilter === value ? "true" : "false"}">${t(key)}</button>`).join("")}`;
   }
 
   function buildGalleryJumpHtml(groups) {
@@ -4836,6 +4860,21 @@ const UI = {
     for (const button of dom.modalBody.querySelectorAll("[data-gallery-filter]")) {
       button.setAttribute("aria-pressed", button.getAttribute("data-gallery-filter") === modal.galleryFilter ? "true" : "false");
     }
+    updateGalleryFilterIndicator();
+  }
+
+  function updateGalleryFilterIndicator() {
+    if (!dom.modalBody) return;
+    const container = dom.modalBody.querySelector(".gallery-filters");
+    const indicator = container ? container.querySelector(".gallery-filter-indicator") : null;
+    if (!container || !indicator) return;
+    const active = container.querySelector('[data-gallery-filter][aria-pressed="true"]');
+    if (!active) {
+      indicator.style.width = "0px";
+      return;
+    }
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.style.transform = `translateX(${active.offsetLeft}px)`;
   }
 
   function jumpToGalleryGroup(kind) {
@@ -4848,12 +4887,16 @@ const UI = {
 
   function openGallery() {
     if (!state.active) return;
+    const restore = modal.galleryReturn;
+    modal.galleryReturn = null;
     modal.group = null;
     modal.max = 0;
     modal.selected = new Set();
     modal.query = "";
-    modal.galleryFilter = "attempted";
-    modal.galleryQuery = "";
+    modal.galleryFilter = restore && ["solved", "attempted", "all"].includes(restore.filter)
+      ? restore.filter
+      : "attempted";
+    modal.galleryQuery = restore && typeof restore.query === "string" ? restore.query : "";
     modal.practiceGasId = null;
     modal.practiceResults = new Map();
     modal.practiceQuery = "";
@@ -4867,6 +4910,9 @@ const UI = {
     `;
     modal.mode = "gallery";
     openModal("gallery");
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(updateGalleryFilterIndicator);
+    }
   }
 
   function toggleGalleryEntry(card) {
@@ -4924,6 +4970,9 @@ const UI = {
   function openPractice(gasId, origin = "gallery") {
     const gas = gasById.get(gasId);
     if (!gas) return;
+    modal.galleryReturn = origin === "gallery"
+      ? { filter: modal.galleryFilter, query: modal.galleryQuery }
+      : null;
     modal.group = null;
     modal.max = 0;
     modal.selected = new Set();
@@ -5209,7 +5258,7 @@ const UI = {
       modal.query = event.target.value.trim().toLowerCase();
       renderTestList();
     } else if (modal.mode === "gallery" && event.target.id === "gallerySearch") {
-      modal.galleryQuery = event.target.value.trim().toLowerCase();
+      modal.galleryQuery = event.target.value.trim();
       refreshGallery();
     } else if (modal.mode === "practice" && event.target.id === "practiceSearch") {
       modal.practiceQuery = event.target.value.trim().toLowerCase();
@@ -5275,8 +5324,8 @@ const UI = {
     dom.modalFoot.addEventListener("click", handleModalFootClick);
     dom.log.addEventListener("click", handleLogClick);
     document.addEventListener("keydown", handleGlobalKeydown);
-    window.addEventListener("resize", updateModeIndicator);
-    window.addEventListener("load", updateModeIndicator);
+    window.addEventListener("resize", updateIndicators);
+    window.addEventListener("load", updateIndicators);
   }
 
   function init() {
@@ -5294,7 +5343,7 @@ const UI = {
     bindEvents();
     renderAll();
     if (typeof window.requestAnimationFrame === "function") {
-      window.requestAnimationFrame(updateModeIndicator);
+      window.requestAnimationFrame(updateIndicators);
     }
   }
 
